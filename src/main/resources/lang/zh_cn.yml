@@ -5,11 +5,9 @@ general:
 commands:
   usage: "&e用法: /enchantstack reload"
   reload:
-    success: "&a[EnchantStack] 配置与语言文件已重载。"
+    success: "&a[EnchantStack] 配置、enchant.yml 与语言文件已重载。"
     language: "&7当前语言: &f{language}"
-    enchantment-rules: "&7已加载附魔等级规则: &f{count}"
-    over-vanilla-cost-multipliers: "&7已加载超原版等级费用倍率规则: &f{count}"
-    cost-multipliers: "&7已加载附魔费用倍率规则: &f{count}"
+    enchantment-rules: "&7已加载 enchant.yml 附魔规则: &f{count}"
     payment-mode: "&7经验扣除模式: &f{mode}"
     protocol-client-bypass: "&7Protocol 客户端 Too Expensive 绕过: &f{enabled} &7阈值=&f{threshold}"
     protocol-cost-spoof: "&7Protocol 费用伪装备用方案: &f{enabled} &7阈值=&f{threshold} &7伪装费用=&f{spoof}"
@@ -26,4 +24,4 @@ display:
 
 payment:
   raw-experience:
-    paid: "&a[EnchantStack] 已扣除 &6{xp-cost} XP &7(等价于 {cost} 级)。剩余: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。"
+    paid: "&a[EnchantStack] 已扣除 &6{xp-cost} XP &7（铁砧显示费用：{cost} 级）。剩余: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。"

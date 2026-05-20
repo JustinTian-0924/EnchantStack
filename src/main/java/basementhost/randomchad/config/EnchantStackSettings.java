@@ -1,5 +1,6 @@
 package basementhost.randomchad.config;
 
+import basementhost.randomchad.model.EnchantmentCostRule;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 
@@ -16,8 +17,6 @@ public final class EnchantStackSettings {
 
     private final int maximumRepairCost;
     private final int costBase;
-    private final int costPerAddedLevel;
-    private final int costPerAppliedEnchant;
     private final boolean useVanillaCostWhenHigher;
 
     private final int penaltyMultiplier;
@@ -43,9 +42,8 @@ public final class EnchantStackSettings {
     private final boolean debugLogSkippedEnchantments;
     private final boolean debugNotifyPlayer;
 
+    private final Map<NamespacedKey, EnchantmentCostRule> enchantmentRules;
     private final Map<NamespacedKey, Integer> maxLevels;
-    private final Map<NamespacedKey, Double> enchantmentCostMultipliers;
-    private final Map<NamespacedKey, Double> overVanillaCostMultipliers;
 
     public EnchantStackSettings(
             boolean enabled,
@@ -53,8 +51,6 @@ public final class EnchantStackSettings {
             String language,
             int maximumRepairCost,
             int costBase,
-            int costPerAddedLevel,
-            int costPerAppliedEnchant,
             boolean useVanillaCostWhenHigher,
             int penaltyMultiplier,
             int penaltyOffset,
@@ -72,17 +68,13 @@ public final class EnchantStackSettings {
             boolean debugEnabled,
             boolean debugLogSkippedEnchantments,
             boolean debugNotifyPlayer,
-            Map<NamespacedKey, Integer> maxLevels,
-            Map<NamespacedKey, Double> enchantmentCostMultipliers,
-            Map<NamespacedKey, Double> overVanillaCostMultipliers
+            Map<NamespacedKey, EnchantmentCostRule> enchantmentRules
     ) {
         this.enabled = enabled;
         this.allowUnsafeItems = allowUnsafeItems;
         this.language = normalizeLanguage(language);
         this.maximumRepairCost = maximumRepairCost;
         this.costBase = costBase;
-        this.costPerAddedLevel = costPerAddedLevel;
-        this.costPerAppliedEnchant = costPerAppliedEnchant;
         this.useVanillaCostWhenHigher = useVanillaCostWhenHigher;
         this.penaltyMultiplier = penaltyMultiplier;
         this.penaltyOffset = penaltyOffset;
@@ -101,9 +93,13 @@ public final class EnchantStackSettings {
         this.debugEnabled = debugEnabled;
         this.debugLogSkippedEnchantments = debugLogSkippedEnchantments;
         this.debugNotifyPlayer = debugNotifyPlayer;
-        this.maxLevels = Collections.unmodifiableMap(new HashMap<>(maxLevels));
-        this.enchantmentCostMultipliers = Collections.unmodifiableMap(new HashMap<>(enchantmentCostMultipliers));
-        this.overVanillaCostMultipliers = Collections.unmodifiableMap(new HashMap<>(overVanillaCostMultipliers));
+        this.enchantmentRules = Collections.unmodifiableMap(new HashMap<>(enchantmentRules));
+
+        Map<NamespacedKey, Integer> levels = new HashMap<>();
+        for (Map.Entry<NamespacedKey, EnchantmentCostRule> entry : enchantmentRules.entrySet()) {
+            levels.put(entry.getKey(), entry.getValue().maxLevel());
+        }
+        this.maxLevels = Collections.unmodifiableMap(levels);
     }
 
     public boolean enabled() {
@@ -124,14 +120,6 @@ public final class EnchantStackSettings {
 
     public int costBase() {
         return costBase;
-    }
-
-    public int costPerAddedLevel() {
-        return costPerAddedLevel;
-    }
-
-    public int costPerAppliedEnchant() {
-        return costPerAppliedEnchant;
     }
 
     public boolean useVanillaCostWhenHigher() {
@@ -206,36 +194,42 @@ public final class EnchantStackSettings {
         return debugNotifyPlayer;
     }
 
+    public Map<NamespacedKey, EnchantmentCostRule> enchantmentRules() {
+        return enchantmentRules;
+    }
+
     public Map<NamespacedKey, Integer> maxLevels() {
         return maxLevels;
     }
 
+    public int configuredMaxLevel(Enchantment enchantment) {
+        EnchantmentCostRule rule = enchantmentRules.get(enchantment.getKey());
+        if (rule != null) {
+            return rule.maxLevel();
+        }
+
+        return enchantment.getMaxLevel();
+    }
+
+    public EnchantmentCostRule enchantmentRule(NamespacedKey enchantmentKey) {
+        return enchantmentRules.get(enchantmentKey);
+    }
+
+    // Compatibility methods used by older reload messages/debug text in previous phases.
     public Map<NamespacedKey, Double> enchantmentCostMultipliers() {
-        return enchantmentCostMultipliers;
+        return Collections.emptyMap();
     }
 
     public Map<NamespacedKey, Double> overVanillaCostMultipliers() {
-        return overVanillaCostMultipliers;
-    }
-
-    public int configuredMaxLevel(Enchantment enchantment) {
-        return maxLevels.getOrDefault(enchantment.getKey(), enchantment.getMaxLevel());
-    }
-
-    public double costMultiplier(Enchantment enchantment) {
-        return enchantmentCostMultipliers.getOrDefault(enchantment.getKey(), 1.0D);
+        return Collections.emptyMap();
     }
 
     public double costMultiplier(NamespacedKey enchantmentKey) {
-        return enchantmentCostMultipliers.getOrDefault(enchantmentKey, 1.0D);
-    }
-
-    public double overVanillaCostMultiplier(Enchantment enchantment) {
-        return overVanillaCostMultipliers.getOrDefault(enchantment.getKey(), 1.0D);
+        return 1.0D;
     }
 
     public double overVanillaCostMultiplier(NamespacedKey enchantmentKey) {
-        return overVanillaCostMultipliers.getOrDefault(enchantmentKey, 1.0D);
+        return 1.0D;
     }
 
     private String normalizeDisplayMode(String mode) {

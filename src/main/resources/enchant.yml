@@ -1,0 +1,745 @@
+# EnchantStack per-enchantment configuration.
+#
+# Each enchantment key may be written as a short Minecraft key, such as sharpness,
+# or as a full key, such as "minecraft:sharpness".
+#
+# use controls which number is used when this enchantment changes in an anvil:
+#   level      = use the level value only
+#   experience = use the experience value only
+#   both       = use level + experience
+#
+# When experience is used:
+#   vanilla-levels mode: all experience costs are summed and converted to whole levels by flooring.
+#   raw-experience mode: experience costs are charged as exact raw XP points.
+#
+# max-level is optional. If omitted, the highest numbered level section becomes the max level.
+# The default file keeps vanilla-range costs moderate and makes custom over-vanilla levels steep.
+
+aqua_affinity:
+  use: level
+  max-level: 1
+  1:
+    level: 4
+    experience: 100
+
+bane_of_arthropods:
+  use: level
+  max-level: 10
+  1:
+    level: 1
+    experience: 25
+  2:
+    level: 2
+    experience: 50
+  3:
+    level: 3
+    experience: 75
+  4:
+    level: 5
+    experience: 160
+  5:
+    level: 7
+    experience: 310
+  6:
+    level: 9
+    experience: 510
+  7:
+    level: 11
+    experience: 1450
+  8:
+    level: 14
+    experience: 2350
+  9:
+    level: 18
+    experience: 3890
+  10:
+    level: 23
+    experience: 6350
+
+blast_protection:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 10
+    experience: 620
+  5:
+    level: 18
+    experience: 3890
+
+breach:
+  use: level
+  max-level: 5
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 16
+    experience: 3070
+  5:
+    level: 25
+    experience: 7500
+
+channeling:
+  use: level
+  max-level: 1
+  1:
+    level: 12
+    experience: 1730
+
+binding_curse:
+  use: level
+  max-level: 1
+  1:
+    level: 1
+    experience: 25
+
+vanishing_curse:
+  use: level
+  max-level: 1
+  1:
+    level: 1
+    experience: 25
+
+depth_strider:
+  use: level
+  max-level: 3
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+
+density:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 10
+    experience: 620
+  5:
+    level: 16
+    experience: 3070
+
+efficiency:
+  use: level
+  max-level: 10
+  1:
+    level: 1
+    experience: 25
+  2:
+    level: 2
+    experience: 50
+  3:
+    level: 3
+    experience: 75
+  4:
+    level: 5
+    experience: 160
+  5:
+    level: 7
+    experience: 310
+  6:
+    level: 10
+    experience: 620
+  7:
+    level: 14
+    experience: 2350
+  8:
+    level: 20
+    experience: 4800
+  9:
+    level: 28
+    experience: 14110
+  10:
+    level: 38
+    experience: 25990
+
+feather_falling:
+  use: level
+  max-level: 4
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 10
+    experience: 620
+
+fire_aspect:
+  use: level
+  max-level: 3
+  1:
+    level: 4
+    experience: 100
+  2:
+    level: 8
+    experience: 400
+  3:
+    level: 18
+    experience: 3890
+
+fire_protection:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 10
+    experience: 620
+  5:
+    level: 18
+    experience: 3890
+
+flame:
+  use: level
+  max-level: 1
+  1:
+    level: 8
+    experience: 400
+
+fortune:
+  use: level
+  max-level: 5
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 25
+    experience: 7500
+  5:
+    level: 45
+    experience: 36450
+
+frost_walker:
+  use: level
+  max-level: 2
+  1:
+    level: 4
+    experience: 100
+  2:
+    level: 8
+    experience: 400
+
+impaling:
+  use: level
+  max-level: 5
+  1:
+    level: 1
+    experience: 25
+  2:
+    level: 2
+    experience: 50
+  3:
+    level: 3
+    experience: 75
+  4:
+    level: 5
+    experience: 160
+  5:
+    level: 7
+    experience: 310
+
+infinity:
+  use: level
+  max-level: 1
+  1:
+    level: 16
+    experience: 3070
+
+knockback:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 12
+    experience: 1730
+  4:
+    level: 24
+    experience: 6910
+  5:
+    level: 40
+    experience: 28800
+
+looting:
+  use: level
+  max-level: 5
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 25
+    experience: 7500
+  5:
+    level: 45
+    experience: 36450
+
+loyalty:
+  use: level
+  max-level: 3
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+
+luck_of_the_sea:
+  use: level
+  max-level: 5
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 22
+    experience: 5810
+  5:
+    level: 38
+    experience: 25990
+
+lure:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 18
+    experience: 3890
+  5:
+    level: 32
+    experience: 18430
+
+mending:
+  use: level
+  max-level: 1
+  1:
+    level: 18
+    experience: 3890
+
+multishot:
+  use: level
+  max-level: 1
+  1:
+    level: 8
+    experience: 400
+
+piercing:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 10
+    experience: 620
+  5:
+    level: 20
+    experience: 4800
+
+power:
+  use: level
+  max-level: 10
+  1:
+    level: 1
+    experience: 25
+  2:
+    level: 2
+    experience: 50
+  3:
+    level: 4
+    experience: 100
+  4:
+    level: 6
+    experience: 220
+  5:
+    level: 8
+    experience: 400
+  6:
+    level: 10
+    experience: 620
+  7:
+    level: 12
+    experience: 1730
+  8:
+    level: 15
+    experience: 2700
+  9:
+    level: 20
+    experience: 4800
+  10:
+    level: 25
+    experience: 7500
+
+projectile_protection:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 10
+    experience: 620
+  5:
+    level: 18
+    experience: 3890
+
+protection:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 10
+    experience: 620
+  5:
+    level: 18
+    experience: 3890
+
+punch:
+  use: level
+  max-level: 3
+  1:
+    level: 4
+    experience: 100
+  2:
+    level: 8
+    experience: 400
+  3:
+    level: 20
+    experience: 4800
+
+quick_charge:
+  use: level
+  max-level: 4
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 24
+    experience: 6910
+
+respiration:
+  use: level
+  max-level: 5
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 22
+    experience: 5810
+  5:
+    level: 38
+    experience: 25990
+
+riptide:
+  use: level
+  max-level: 3
+  1:
+    level: 4
+    experience: 100
+  2:
+    level: 8
+    experience: 400
+  3:
+    level: 12
+    experience: 1730
+
+sharpness:
+  use: level
+  max-level: 10
+  1:
+    level: 1
+    experience: 20
+  2:
+    level: 2
+    experience: 50
+  3:
+    level: 4
+    experience: 100
+  4:
+    level: 6
+    experience: 200
+  5:
+    level: 8
+    experience: 400
+  6:
+    level: 10
+    experience: 600
+  7:
+    level: 12
+    experience: 1000
+  8:
+    level: 15
+    experience: 2000
+  9:
+    level: 20
+    experience: 4000
+  10:
+    level: 25
+    experience: 8000
+
+silk_touch:
+  use: level
+  max-level: 1
+  1:
+    level: 12
+    experience: 1730
+
+smite:
+  use: level
+  max-level: 10
+  1:
+    level: 1
+    experience: 25
+  2:
+    level: 2
+    experience: 50
+  3:
+    level: 3
+    experience: 75
+  4:
+    level: 5
+    experience: 160
+  5:
+    level: 7
+    experience: 310
+  6:
+    level: 9
+    experience: 510
+  7:
+    level: 11
+    experience: 1450
+  8:
+    level: 14
+    experience: 2350
+  9:
+    level: 18
+    experience: 3890
+  10:
+    level: 23
+    experience: 6350
+
+soul_speed:
+  use: level
+  max-level: 5
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 22
+    experience: 5810
+  5:
+    level: 38
+    experience: 25990
+
+sweeping_edge:
+  use: level
+  max-level: 5
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 7
+    experience: 310
+  4:
+    level: 18
+    experience: 3890
+  5:
+    level: 32
+    experience: 18430
+
+swift_sneak:
+  use: level
+  max-level: 5
+  1:
+    level: 3
+    experience: 75
+  2:
+    level: 6
+    experience: 220
+  3:
+    level: 10
+    experience: 620
+  4:
+    level: 22
+    experience: 5810
+  5:
+    level: 38
+    experience: 25990
+
+thorns:
+  use: level
+  max-level: 5
+  1:
+    level: 4
+    experience: 100
+  2:
+    level: 8
+    experience: 400
+  3:
+    level: 15
+    experience: 2700
+  4:
+    level: 30
+    experience: 16200
+  5:
+    level: 50
+    experience: 45000
+
+unbreaking:
+  use: level
+  max-level: 10
+  1:
+    level: 2
+    experience: 50
+  2:
+    level: 4
+    experience: 100
+  3:
+    level: 8
+    experience: 400
+  4:
+    level: 15
+    experience: 2700
+  5:
+    level: 25
+    experience: 7500
+  6:
+    level: 40
+    experience: 28800
+  7:
+    level: 60
+    experience: 64800
+  8:
+    level: 85
+    experience: 130050
+  9:
+    level: 115
+    experience: 238050
+  10:
+    level: 150
+    experience: 405000
+
+wind_burst:
+  use: level
+  max-level: 3
+  1:
+    level: 4
+    experience: 100
+  2:
+    level: 8
+    experience: 400
+  3:
+    level: 12
+    experience: 1730

@@ -1,13 +1,16 @@
 package basementhost.randomchad.config;
 
+import basementhost.randomchad.model.EnchantmentCostRule;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -22,11 +25,11 @@ public final class SettingsLoader {
 
     public EnchantStackSettings load() {
         plugin.reloadConfig();
+        ensureBundledEnchantFile();
 
         FileConfiguration config = plugin.getConfig();
-        Map<NamespacedKey, Integer> maxLevels = loadMaxLevels(config);
-        Map<NamespacedKey, Double> enchantmentCostMultipliers = loadEnchantmentCostMultipliers(config);
-        Map<NamespacedKey, Double> overVanillaCostMultipliers = loadOverVanillaCostMultipliers(config);
+        FileConfiguration enchantConfig = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "enchant.yml"));
+        Map<NamespacedKey, EnchantmentCostRule> enchantmentRules = loadEnchantmentRules(enchantConfig);
 
         EnchantStackSettings settings = new EnchantStackSettings(
                 config.getBoolean("enabled", true),
@@ -35,8 +38,6 @@ public final class SettingsLoader {
 
                 Math.max(1, config.getInt("cost.maximum-repair-cost", 1_000_000)),
                 Math.max(0, config.getInt("cost.base", 1)),
-                Math.max(0, config.getInt("cost.per-added-level", 1)),
-                Math.max(0, config.getInt("cost.per-applied-enchant", 0)),
                 config.getBoolean("cost.use-vanilla-cost-when-higher", false),
 
                 Math.max(0, config.getInt("penalty.linear.multiplier", 2)),
@@ -61,15 +62,18 @@ public final class SettingsLoader {
                 config.getBoolean("debug.log-skipped-enchantments", false),
                 config.getBoolean("debug.notify-player", false),
 
-                maxLevels,
-                enchantmentCostMultipliers,
-                overVanillaCostMultipliers
+                enchantmentRules
         );
 
-        plugin.getLogger().info("Loaded " + maxLevels.size() + " enchantment max-level rule(s).");
-        plugin.getLogger().info("Loaded " + enchantmentCostMultipliers.size() + " enchantment cost multiplier rule(s).");
-        plugin.getLogger().info("Loaded " + overVanillaCostMultipliers.size() + " over-vanilla cost multiplier rule(s).");
+        plugin.getLogger().info("Loaded " + enchantmentRules.size() + " enchantment rule(s) from enchant.yml.");
         return settings;
+    }
+
+    private void ensureBundledEnchantFile() {
+        File target = new File(plugin.getDataFolder(), "enchant.yml");
+        if (!target.exists()) {
+            plugin.saveResource("enchant.yml", false);
+        }
     }
 
     private boolean readDisplayMessageEnabled(FileConfiguration config) {
@@ -80,76 +84,76 @@ public final class SettingsLoader {
         return config.getBoolean("display.actionbar.enabled", true);
     }
 
-    private Map<NamespacedKey, Integer> loadMaxLevels(FileConfiguration config) {
-        Map<NamespacedKey, Integer> result = new HashMap<>();
+    private Map<NamespacedKey, EnchantmentCostRule> loadEnchantmentRules(FileConfiguration enchantConfig) {
+        Map<NamespacedKey, EnchantmentCostRule> result = new HashMap<>();
 
-        ConfigurationSection section = config.getConfigurationSection("max-levels");
-        if (section == null) {
-            plugin.getLogger().warning("No max-levels section found in config.yml.");
-            return result;
+        ConfigurationSection enchantmentsSection = enchantConfig.getConfigurationSection("enchantments");
+        if (enchantmentsSection == null) {
+            // Also allow users to place enchantment keys at the file root, matching the example format.
+            enchantmentsSection = enchantConfig;
         }
 
-        for (String rawKey : section.getKeys(false)) {
+        for (String rawKey : enchantmentsSection.getKeys(false)) {
+            if (rawKey.equalsIgnoreCase("version") || rawKey.equalsIgnoreCase("notes")) {
+                continue;
+            }
+
+            ConfigurationSection ruleSection = enchantmentsSection.getConfigurationSection(rawKey);
+            if (ruleSection == null) {
+                continue;
+            }
+
             NamespacedKey key = parseMinecraftKey(rawKey);
             if (key == null) {
-                plugin.getLogger().warning("Invalid enchantment key in max-levels: " + rawKey);
+                plugin.getLogger().warning("Invalid enchantment key in enchant.yml: " + rawKey);
                 continue;
             }
 
             Enchantment enchantment = getEnchantment(key);
             if (enchantment == null) {
-                plugin.getLogger().warning("Unknown enchantment in max-levels: " + rawKey);
+                plugin.getLogger().warning("Unknown enchantment in enchant.yml: " + rawKey);
                 continue;
             }
 
-            int maxLevel = section.getInt(rawKey, -1);
-            if (maxLevel < 1) {
-                plugin.getLogger().warning("Invalid max level for " + rawKey + ": " + maxLevel);
+            Map<Integer, EnchantmentCostRule.LevelCost> levelCosts = new HashMap<>();
+            int highestConfiguredLevel = 0;
+
+            for (String childKey : ruleSection.getKeys(false)) {
+                int level;
+                try {
+                    level = Integer.parseInt(childKey);
+                } catch (NumberFormatException ignored) {
+                    continue;
+                }
+
+                if (level < 1) {
+                    continue;
+                }
+
+                ConfigurationSection levelSection = ruleSection.getConfigurationSection(childKey);
+                if (levelSection == null) {
+                    plugin.getLogger().warning("Invalid level config for " + rawKey + "." + childKey + " in enchant.yml.");
+                    continue;
+                }
+
+                int levelCost = Math.max(0, levelSection.getInt("level", 0));
+                int experienceCost = Math.max(0, levelSection.getInt("experience", 0));
+
+                levelCosts.put(level, new EnchantmentCostRule.LevelCost(levelCost, experienceCost));
+                highestConfiguredLevel = Math.max(highestConfiguredLevel, level);
+            }
+
+            if (levelCosts.isEmpty()) {
+                plugin.getLogger().warning("No level costs found for " + rawKey + " in enchant.yml.");
                 continue;
             }
 
-            result.put(key, maxLevel);
-        }
+            int maxLevel = ruleSection.contains("max-level")
+                    ? Math.max(1, ruleSection.getInt("max-level", highestConfiguredLevel))
+                    : highestConfiguredLevel;
 
-        return result;
-    }
-
-    private Map<NamespacedKey, Double> loadEnchantmentCostMultipliers(FileConfiguration config) {
-        return loadMultiplierSection(config, "enchant-cost-multipliers");
-    }
-
-    private Map<NamespacedKey, Double> loadOverVanillaCostMultipliers(FileConfiguration config) {
-        return loadMultiplierSection(config, "over-vanilla-cost-multipliers");
-    }
-
-    private Map<NamespacedKey, Double> loadMultiplierSection(FileConfiguration config, String sectionPath) {
-        Map<NamespacedKey, Double> result = new HashMap<>();
-
-        ConfigurationSection section = config.getConfigurationSection(sectionPath);
-        if (section == null) {
-            return result;
-        }
-
-        for (String rawKey : section.getKeys(false)) {
-            NamespacedKey key = parseMinecraftKey(rawKey);
-            if (key == null) {
-                plugin.getLogger().warning("Invalid enchantment key in " + sectionPath + ": " + rawKey);
-                continue;
-            }
-
-            Enchantment enchantment = getEnchantment(key);
-            if (enchantment == null) {
-                plugin.getLogger().warning("Unknown enchantment in " + sectionPath + ": " + rawKey);
-                continue;
-            }
-
-            double multiplier = section.getDouble(rawKey, 1.0D);
-            if (Double.isNaN(multiplier) || Double.isInfinite(multiplier) || multiplier < 0.0D) {
-                plugin.getLogger().warning("Invalid cost multiplier for " + rawKey + " in " + sectionPath + ": " + multiplier);
-                continue;
-            }
-
-            result.put(key, multiplier);
+            String use = ruleSection.getString("use", "level");
+            result.put(key, new EnchantmentCostRule(key, use, maxLevel, levelCosts));
         }
 
         return result;
@@ -170,9 +174,7 @@ public final class SettingsLoader {
             return null;
         }
 
-        String normalized = input.trim()
-                .toLowerCase(Locale.ROOT)
-                .replace(' ', '_');
+        String normalized = normalizeEnchantKey(input);
 
         if (normalized.isBlank()) {
             return null;
@@ -187,5 +189,25 @@ public final class SettingsLoader {
         } catch (IllegalArgumentException exception) {
             return null;
         }
+    }
+
+    private String normalizeEnchantKey(String input) {
+        String normalized = input.trim()
+                .toLowerCase(Locale.ROOT)
+                .replace(' ', '_')
+                .replace('-', '_');
+
+        // User-friendly aliases for names commonly typed differently from Minecraft's keys.
+        if (normalized.equals("changeling")) {
+            return "channeling";
+        }
+        if (normalized.equals("curse_of_binding")) {
+            return "binding_curse";
+        }
+        if (normalized.equals("curse_of_vanishing")) {
+            return "vanishing_curse";
+        }
+
+        return normalized;
     }
 }

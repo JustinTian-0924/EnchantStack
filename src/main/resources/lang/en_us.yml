@@ -5,11 +5,9 @@ general:
 commands:
   usage: "&eUsage: /enchantstack reload"
   reload:
-    success: "&a[EnchantStack] Config and language reloaded."
+    success: "&a[EnchantStack] Config, enchant.yml and language files reloaded."
     language: "&7Language: &f{language}"
-    enchantment-rules: "&7Loaded enchantment rules: &f{count}"
-    over-vanilla-cost-multipliers: "&7Loaded over-vanilla cost multiplier rules: &f{count}"
-    cost-multipliers: "&7Loaded cost multiplier rules: &f{count}"
+    enchantment-rules: "&7Loaded enchant.yml rules: &f{count}"
     payment-mode: "&7Experience payment mode: &f{mode}"
     protocol-client-bypass: "&7Protocol client bypass: &f{enabled} &7threshold=&f{threshold}"
     protocol-cost-spoof: "&7Protocol cost spoof fallback: &f{enabled} &7threshold=&f{threshold} &7spoof=&f{spoof}"
@@ -26,4 +24,4 @@ display:
 
 payment:
   raw-experience:
-    paid: "&a[EnchantStack] Paid &6{xp-cost} XP &7({cost} levels equivalent). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP."
+    paid: "&a[EnchantStack] Paid &6{xp-cost} XP &7(anvil display cost: {cost} levels). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP."

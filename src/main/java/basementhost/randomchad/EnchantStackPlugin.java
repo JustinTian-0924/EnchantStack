@@ -9,6 +9,7 @@ import basementhost.randomchad.listener.AnvilListener;
 import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
 import basementhost.randomchad.protocol.ProtocolLibAnvilCostPacketAdapter;
 import basementhost.randomchad.service.OperationTracker;
+import basementhost.randomchad.service.AnvilCostCache;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -20,6 +21,7 @@ public final class EnchantStackPlugin extends JavaPlugin {
     private ProtocolLibAnvilCostPacketAdapter protocolLibAnvilCostPacketAdapter;
     private ProtocolLibAnvilClientBypassService protocolLibAnvilClientBypassService;
     private LanguageManager languageManager;
+    private AnvilCostCache anvilCostCache;
     private EnchantStackSettings settings;
 
     @Override
@@ -31,6 +33,7 @@ public final class EnchantStackPlugin extends JavaPlugin {
 
         this.settingsLoader = new SettingsLoader(this);
         this.operationTracker = new OperationTracker(new NamespacedKey(this, "anvil_operations"));
+        this.anvilCostCache = new AnvilCostCache();
         this.protocolLibAnvilClientBypassService = new ProtocolLibAnvilClientBypassService(this);
 
         reloadLocalSettings();
@@ -67,6 +70,10 @@ public final class EnchantStackPlugin extends JavaPlugin {
             protocolLibAnvilClientBypassService.resetAllOnlinePlayers();
         }
 
+        if (anvilCostCache != null) {
+            anvilCostCache.clear();
+        }
+
         getLogger().info("EnchantStack disabled.");
     }
 
@@ -81,5 +88,9 @@ public final class EnchantStackPlugin extends JavaPlugin {
 
     public LanguageManager language() {
         return languageManager;
+    }
+
+    public AnvilCostCache anvilCostCache() {
+        return anvilCostCache;
     }
 }

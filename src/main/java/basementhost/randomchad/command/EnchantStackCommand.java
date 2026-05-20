@@ -31,13 +31,7 @@ public final class EnchantStackCommand implements CommandExecutor {
                     "language", plugin.language().activeLanguageCode()
             )));
             sender.sendMessage(plugin.language().component("commands.reload.enchantment-rules", Map.of(
-                    "count", Integer.toString(settings.maxLevels().size())
-            )));
-            sender.sendMessage(plugin.language().component("commands.reload.cost-multipliers", Map.of(
-                    "count", Integer.toString(settings.enchantmentCostMultipliers().size())
-            )));
-            sender.sendMessage(plugin.language().component("commands.reload.over-vanilla-cost-multipliers", Map.of(
-                    "count", Integer.toString(settings.overVanillaCostMultipliers().size())
+                    "count", Integer.toString(settings.enchantmentRules().size())
             )));
             sender.sendMessage(plugin.language().component("commands.reload.payment-mode", Map.of(
                     "mode", settings.experiencePaymentMode()

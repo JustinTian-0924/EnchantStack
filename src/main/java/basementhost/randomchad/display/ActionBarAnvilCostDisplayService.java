@@ -18,7 +18,7 @@ public final class ActionBarAnvilCostDisplayService implements AnvilCostDisplayS
     }
 
     @Override
-    public void showCost(HumanEntity viewer, int realCost, int clientDisplayedCost) {
+    public void showCost(HumanEntity viewer, int realCost, int clientDisplayedCost, int rawExperienceCost) {
         if (!settings.displayCostMessageEnabled()) {
             return;
         }

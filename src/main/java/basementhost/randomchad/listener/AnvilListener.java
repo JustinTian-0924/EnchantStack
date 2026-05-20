@@ -118,6 +118,7 @@ public final class AnvilListener implements Listener {
 
         if (event.getView().getPlayer() instanceof org.bukkit.entity.Player player) {
             clientBypassService.update(player, cost.finalCost(), !ItemEnchantments.isEmpty(result));
+            plugin.anvilCostCache().put(player, cost);
         }
 
         int visibleCost = settings.protocolCostSpoofEnabled()
@@ -127,7 +128,8 @@ public final class AnvilListener implements Listener {
         displayService.showCost(
                 event.getView().getPlayer(),
                 cost.finalCost(),
-                visibleCost
+                visibleCost,
+                cost.rawExperienceCost()
         );
 
         debug(event, mergeResult, cost, costCalculator, operations, levelIncrease, vanillaViewCost);
@@ -137,6 +139,7 @@ public final class AnvilListener implements Listener {
     private void resetClientBypass(PrepareAnvilEvent event) {
         if (event.getView().getPlayer() instanceof org.bukkit.entity.Player player) {
             clientBypassService.reset(player);
+            plugin.anvilCostCache().remove(player);
         }
     }
 
@@ -183,6 +186,10 @@ public final class AnvilListener implements Listener {
                 + ", levelIncrease=" + levelIncrease
                 + ", appliedEnchantments=" + mergeResult.appliedEnchantments()
                 + ", enchantmentCost=" + cost.enchantmentCost()
+                + ", enchantmentLevelCost=" + cost.enchantmentLevelCost()
+                + ", enchantmentExperienceCost=" + cost.enchantmentExperienceCost()
+                + ", experienceCostAsLevels=" + cost.experienceCostAsLevels()
+                + ", rawExperienceCost=" + cost.rawExperienceCost()
                 + ", finalCost=" + cost.finalCost()
                 + ", maxRepairCost=" + cost.maximumRepairCostHint();
 
@@ -196,11 +203,9 @@ public final class AnvilListener implements Listener {
                         + ", result=" + change.resultLevel()
                         + ", addedLevels=" + change.addedLevels()
                         + ", vanillaMax=" + change.vanillaMaxLevel()
-                        + ", regularAdded=" + costCalculator.calculateRegularAddedLevels(change)
-                        + ", overVanillaAdded=" + costCalculator.calculateOverVanillaAddedLevels(change)
-                        + ", multiplier=" + settings.costMultiplier(change.enchantmentKey())
-                        + ", overVanillaMultiplier=" + settings.overVanillaCostMultiplier(change.enchantmentKey())
-                        + ", changeCost=" + costCalculator.calculateChangeCost(change)
+                        + ", levelCost=" + costCalculator.calculateChangeCostParts(change).levelCost()
+                        + ", experienceCost=" + costCalculator.calculateChangeCostParts(change).experienceCost()
+                        + ", changeCostAsLevels=" + costCalculator.calculateChangeCost(change)
                         + ", configuredMax=" + change.configuredMaxLevel()
         ));
 

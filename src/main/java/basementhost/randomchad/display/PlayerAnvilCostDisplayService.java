@@ -22,7 +22,7 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
     }
 
     @Override
-    public void showCost(HumanEntity viewer, int realCost, int clientDisplayedCost) {
+    public void showCost(HumanEntity viewer, int realCost, int clientDisplayedCost, int rawExperienceCost) {
         EnchantStackSettings settings = plugin.settings();
         if (settings == null || !settings.displayCostMessageEnabled()) {
             return;
@@ -37,7 +37,7 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
         }
 
         int playerTotalXp = MinecraftExperience.getTotalExperience(player);
-        int xpCost = MinecraftExperience.totalExperienceAtLevel(realCost);
+        int xpCost = Math.max(0, rawExperienceCost);
         boolean rawPayment = settings.rawExperiencePaymentEnabled();
 
         int afterTotalXp = rawPayment
@@ -52,7 +52,7 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
 
         long now = System.currentTimeMillis();
         LastNotice lastNotice = lastNotices.get(player.getUniqueId());
-        String key = realCost + ":" + clientDisplayedCost + ":" + player.getLevel() + ":" + playerTotalXp + ":" + settings.experiencePaymentMode();
+        String key = realCost + ":" + clientDisplayedCost + ":" + xpCost + ":" + player.getLevel() + ":" + playerTotalXp + ":" + settings.experiencePaymentMode();
 
         if (lastNotice != null
                 && lastNotice.key().equals(key)

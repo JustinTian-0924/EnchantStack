@@ -4,6 +4,7 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.util.ItemEnchantments;
 import basementhost.randomchad.util.MinecraftExperience;
+import basementhost.randomchad.service.AnvilCostCache;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -65,7 +66,10 @@ public final class AnvilExperiencePaymentListener implements Listener {
             return;
         }
 
-        int rawExperienceCost = MinecraftExperience.totalExperienceAtLevel(anvilCostLevels);
+        AnvilCostCache.CachedAnvilCost cachedCost = plugin.anvilCostCache().get(player);
+        int rawExperienceCost = cachedCost != null && cachedCost.levelCost() == anvilCostLevels
+                ? cachedCost.rawExperienceCost()
+                : MinecraftExperience.totalExperienceAtLevel(anvilCostLevels);
         int beforeTotalExperience = MinecraftExperience.getTotalExperience(player);
         int beforeLevel = player.getLevel();
 
@@ -101,6 +105,8 @@ public final class AnvilExperiencePaymentListener implements Listener {
         if (!player.isOnline()) {
             return;
         }
+
+        plugin.anvilCostCache().remove(player);
 
         int afterVanillaTotalExperience = MinecraftExperience.getTotalExperience(player);
 

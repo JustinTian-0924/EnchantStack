@@ -2,8 +2,10 @@ package basementhost.randomchad.service;
 
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.model.CostBreakdown;
+import basementhost.randomchad.model.EnchantmentCostRule;
 import basementhost.randomchad.model.MergeChange;
 import basementhost.randomchad.model.MergeResult;
+import basementhost.randomchad.util.MinecraftExperience;
 
 public final class AnvilCostCalculator {
 
@@ -20,20 +22,36 @@ public final class AnvilCostCalculator {
             MergeResult mergeResult
     ) {
         int storedPenalty = calculateStoredPenalty(operations);
-        int enchantmentCost = calculateEnchantmentCost(fallbackAddedLevels, mergeResult);
+        EnchantmentCostParts enchantmentCost = calculateEnchantmentCost(fallbackAddedLevels, mergeResult);
 
-        long baseCost = settings.costBase();
-
+        long levelBaseCost = settings.costBase();
         if (settings.useVanillaCostWhenHigher()) {
-            baseCost = Math.max(baseCost, Math.max(0, vanillaViewCost));
+            levelBaseCost = Math.max(levelBaseCost, Math.max(0, vanillaViewCost));
         }
 
-        long rawCost = baseCost + storedPenalty + enchantmentCost;
+        long directLevelCost = levelBaseCost + storedPenalty + enchantmentCost.levelCost();
+        int safeDirectLevelCost = clampNonNegative(directLevelCost);
 
-        int finalCost = clampPositive(rawCost);
+        int experienceCostAsLevels = experienceToWholeLevels(enchantmentCost.experienceCost());
+        int finalCost = clampPositive((long) safeDirectLevelCost + experienceCostAsLevels);
+
+        int rawExperienceCost = clampNonNegative(
+                (long) MinecraftExperience.totalExperienceAtLevel(safeDirectLevelCost)
+                        + enchantmentCost.experienceCost()
+        );
+
         int maxRepairCostHint = Math.max(settings.maximumRepairCost(), finalCost);
 
-        return new CostBreakdown(finalCost, storedPenalty, enchantmentCost, maxRepairCostHint);
+        return new CostBreakdown(
+                finalCost,
+                storedPenalty,
+                clampNonNegative((long) enchantmentCost.levelCost() + experienceCostAsLevels),
+                enchantmentCost.levelCost(),
+                enchantmentCost.experienceCost(),
+                experienceCostAsLevels,
+                rawExperienceCost,
+                maxRepairCostHint
+        );
     }
 
     public int calculateStoredPenalty(int operations) {
@@ -47,25 +65,19 @@ public final class AnvilCostCalculator {
         return (int) Math.min(value, Integer.MAX_VALUE);
     }
 
-    public int calculateChangeCost(MergeChange change) {
-        int regularAddedLevels = calculateRegularAddedLevels(change);
-        int overVanillaAddedLevels = calculateOverVanillaAddedLevels(change);
-
-        int basePerEnchant = Math.max(0, settings.costPerAppliedEnchant());
-        int perLevel = Math.max(0, settings.costPerAddedLevel());
-
-        long regularBaseCost = (long) basePerEnchant + (long) perLevel * regularAddedLevels;
-        long overVanillaBaseCost = (long) perLevel * overVanillaAddedLevels;
-
-        double regularMultiplied = regularBaseCost * settings.costMultiplier(change.enchantmentKey());
-        double overVanillaMultiplied = overVanillaBaseCost * settings.overVanillaCostMultiplier(change.enchantmentKey());
-
-        double total = regularMultiplied + overVanillaMultiplied;
-        if (total <= 0.0D || Double.isNaN(total) || Double.isInfinite(total)) {
-            return 0;
+    public EnchantmentCostRule.CostParts calculateChangeCostParts(MergeChange change) {
+        EnchantmentCostRule rule = settings.enchantmentRule(change.enchantmentKey());
+        if (rule == null) {
+            // Fallback for enchantments not listed in enchant.yml.
+            return new EnchantmentCostRule.CostParts(Math.max(0, change.addedLevels()), 0);
         }
 
-        return clampNonNegative((long) Math.ceil(total));
+        return rule.costPartsForLevel(change.resultLevel());
+    }
+
+    public int calculateChangeCost(MergeChange change) {
+        EnchantmentCostRule.CostParts parts = calculateChangeCostParts(change);
+        return clampNonNegative((long) parts.levelCost() + experienceToWholeLevels(parts.experienceCost()));
     }
 
     public int calculateRegularAddedLevels(MergeChange change) {
@@ -86,20 +98,32 @@ public final class AnvilCostCalculator {
         return Math.max(0, result - Math.max(left, vanillaMax));
     }
 
-    private int calculateEnchantmentCost(int fallbackAddedLevels, MergeResult mergeResult) {
-        long total = 0L;
+    private EnchantmentCostParts calculateEnchantmentCost(int fallbackAddedLevels, MergeResult mergeResult) {
+        long levelCost = 0L;
+        long experienceCost = 0L;
 
         if (!mergeResult.changes().isEmpty()) {
             for (MergeChange change : mergeResult.changes()) {
-                total += calculateChangeCost(change);
+                EnchantmentCostRule.CostParts parts = calculateChangeCostParts(change);
+                levelCost += parts.levelCost();
+                experienceCost += parts.experienceCost();
             }
-            return clampNonNegative(total);
+
+            return new EnchantmentCostParts(
+                    clampNonNegative(levelCost),
+                    clampNonNegative(experienceCost)
+            );
         }
 
-        long fallbackCost = (long) settings.costPerAddedLevel() * Math.max(0, fallbackAddedLevels)
-                + (long) settings.costPerAppliedEnchant() * Math.max(0, mergeResult.appliedEnchantments());
+        return new EnchantmentCostParts(Math.max(0, fallbackAddedLevels), 0);
+    }
 
-        return clampNonNegative(fallbackCost);
+    private int experienceToWholeLevels(int experienceCost) {
+        if (experienceCost <= 0) {
+            return 0;
+        }
+
+        return MinecraftExperience.fromTotalExperience(experienceCost).level();
     }
 
     private int clampPositive(long value) {
@@ -116,5 +140,8 @@ public final class AnvilCostCalculator {
         }
 
         return (int) Math.min(value, Integer.MAX_VALUE - 1L);
+    }
+
+    private record EnchantmentCostParts(int levelCost, int experienceCost) {
     }
 }
