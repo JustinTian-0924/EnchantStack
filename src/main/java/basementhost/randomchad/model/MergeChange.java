@@ -9,19 +9,22 @@ public final class MergeChange {
     private final int rightLevel;
     private final int resultLevel;
     private final int configuredMaxLevel;
+    private final int vanillaMaxLevel;
 
     public MergeChange(
             NamespacedKey enchantmentKey,
             int leftLevel,
             int rightLevel,
             int resultLevel,
-            int configuredMaxLevel
+            int configuredMaxLevel,
+            int vanillaMaxLevel
     ) {
         this.enchantmentKey = enchantmentKey;
         this.leftLevel = leftLevel;
         this.rightLevel = rightLevel;
         this.resultLevel = resultLevel;
         this.configuredMaxLevel = configuredMaxLevel;
+        this.vanillaMaxLevel = vanillaMaxLevel;
     }
 
     public NamespacedKey enchantmentKey() {
@@ -42,6 +45,10 @@ public final class MergeChange {
 
     public int configuredMaxLevel() {
         return configuredMaxLevel;
+    }
+
+    public int vanillaMaxLevel() {
+        return vanillaMaxLevel;
     }
 
     public int addedLevels() {

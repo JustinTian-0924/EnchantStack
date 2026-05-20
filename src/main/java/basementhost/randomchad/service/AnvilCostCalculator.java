@@ -48,22 +48,42 @@ public final class AnvilCostCalculator {
     }
 
     public int calculateChangeCost(MergeChange change) {
-        int addedLevels = Math.max(0, change.addedLevels());
-        int baseEnchantCost = Math.max(0, settings.costPerAppliedEnchant())
-                + Math.max(0, settings.costPerAddedLevel()) * addedLevels;
+        int regularAddedLevels = calculateRegularAddedLevels(change);
+        int overVanillaAddedLevels = calculateOverVanillaAddedLevels(change);
 
-        if (baseEnchantCost <= 0) {
+        int basePerEnchant = Math.max(0, settings.costPerAppliedEnchant());
+        int perLevel = Math.max(0, settings.costPerAddedLevel());
+
+        long regularBaseCost = (long) basePerEnchant + (long) perLevel * regularAddedLevels;
+        long overVanillaBaseCost = (long) perLevel * overVanillaAddedLevels;
+
+        double regularMultiplied = regularBaseCost * settings.costMultiplier(change.enchantmentKey());
+        double overVanillaMultiplied = overVanillaBaseCost * settings.overVanillaCostMultiplier(change.enchantmentKey());
+
+        double total = regularMultiplied + overVanillaMultiplied;
+        if (total <= 0.0D || Double.isNaN(total) || Double.isInfinite(total)) {
             return 0;
         }
 
-        double multiplier = settings.costMultiplier(change.enchantmentKey());
-        double multiplied = baseEnchantCost * multiplier;
+        return clampNonNegative((long) Math.ceil(total));
+    }
 
-        if (multiplied <= 0.0D) {
-            return 0;
-        }
+    public int calculateRegularAddedLevels(MergeChange change) {
+        int vanillaMax = Math.max(1, change.vanillaMaxLevel());
+        int left = Math.max(0, change.leftLevel());
+        int result = Math.max(left, change.resultLevel());
 
-        return clampNonNegative((long) Math.ceil(multiplied));
+        int regularFrom = Math.min(left, vanillaMax);
+        int regularTo = Math.min(result, vanillaMax);
+        return Math.max(0, regularTo - regularFrom);
+    }
+
+    public int calculateOverVanillaAddedLevels(MergeChange change) {
+        int vanillaMax = Math.max(1, change.vanillaMaxLevel());
+        int left = Math.max(0, change.leftLevel());
+        int result = Math.max(left, change.resultLevel());
+
+        return Math.max(0, result - Math.max(left, vanillaMax));
     }
 
     private int calculateEnchantmentCost(int fallbackAddedLevels, MergeResult mergeResult) {

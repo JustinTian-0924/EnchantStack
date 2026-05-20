@@ -84,7 +84,8 @@ public final class EnchantmentMerger {
                     leftLevel,
                     rightLevel,
                     candidateLevel,
-                    configuredMax
+                    configuredMax,
+                    enchantment.getMaxLevel()
             ));
         }
 

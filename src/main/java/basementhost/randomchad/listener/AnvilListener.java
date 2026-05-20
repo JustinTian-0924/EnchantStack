@@ -195,7 +195,11 @@ public final class AnvilListener implements Listener {
                         + ", right=" + change.rightLevel()
                         + ", result=" + change.resultLevel()
                         + ", addedLevels=" + change.addedLevels()
+                        + ", vanillaMax=" + change.vanillaMaxLevel()
+                        + ", regularAdded=" + costCalculator.calculateRegularAddedLevels(change)
+                        + ", overVanillaAdded=" + costCalculator.calculateOverVanillaAddedLevels(change)
                         + ", multiplier=" + settings.costMultiplier(change.enchantmentKey())
+                        + ", overVanillaMultiplier=" + settings.overVanillaCostMultiplier(change.enchantmentKey())
                         + ", changeCost=" + costCalculator.calculateChangeCost(change)
                         + ", configuredMax=" + change.configuredMaxLevel()
         ));

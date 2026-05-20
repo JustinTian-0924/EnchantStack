@@ -26,6 +26,7 @@ public final class SettingsLoader {
         FileConfiguration config = plugin.getConfig();
         Map<NamespacedKey, Integer> maxLevels = loadMaxLevels(config);
         Map<NamespacedKey, Double> enchantmentCostMultipliers = loadEnchantmentCostMultipliers(config);
+        Map<NamespacedKey, Double> overVanillaCostMultipliers = loadOverVanillaCostMultipliers(config);
 
         EnchantStackSettings settings = new EnchantStackSettings(
                 config.getBoolean("enabled", true),
@@ -61,11 +62,13 @@ public final class SettingsLoader {
                 config.getBoolean("debug.notify-player", false),
 
                 maxLevels,
-                enchantmentCostMultipliers
+                enchantmentCostMultipliers,
+                overVanillaCostMultipliers
         );
 
         plugin.getLogger().info("Loaded " + maxLevels.size() + " enchantment max-level rule(s).");
         plugin.getLogger().info("Loaded " + enchantmentCostMultipliers.size() + " enchantment cost multiplier rule(s).");
+        plugin.getLogger().info("Loaded " + overVanillaCostMultipliers.size() + " over-vanilla cost multiplier rule(s).");
         return settings;
     }
 
@@ -112,9 +115,17 @@ public final class SettingsLoader {
     }
 
     private Map<NamespacedKey, Double> loadEnchantmentCostMultipliers(FileConfiguration config) {
+        return loadMultiplierSection(config, "enchant-cost-multipliers");
+    }
+
+    private Map<NamespacedKey, Double> loadOverVanillaCostMultipliers(FileConfiguration config) {
+        return loadMultiplierSection(config, "over-vanilla-cost-multipliers");
+    }
+
+    private Map<NamespacedKey, Double> loadMultiplierSection(FileConfiguration config, String sectionPath) {
         Map<NamespacedKey, Double> result = new HashMap<>();
 
-        ConfigurationSection section = config.getConfigurationSection("enchant-cost-multipliers");
+        ConfigurationSection section = config.getConfigurationSection(sectionPath);
         if (section == null) {
             return result;
         }
@@ -122,19 +133,19 @@ public final class SettingsLoader {
         for (String rawKey : section.getKeys(false)) {
             NamespacedKey key = parseMinecraftKey(rawKey);
             if (key == null) {
-                plugin.getLogger().warning("Invalid enchantment key in enchant-cost-multipliers: " + rawKey);
+                plugin.getLogger().warning("Invalid enchantment key in " + sectionPath + ": " + rawKey);
                 continue;
             }
 
             Enchantment enchantment = getEnchantment(key);
             if (enchantment == null) {
-                plugin.getLogger().warning("Unknown enchantment in enchant-cost-multipliers: " + rawKey);
+                plugin.getLogger().warning("Unknown enchantment in " + sectionPath + ": " + rawKey);
                 continue;
             }
 
             double multiplier = section.getDouble(rawKey, 1.0D);
             if (Double.isNaN(multiplier) || Double.isInfinite(multiplier) || multiplier < 0.0D) {
-                plugin.getLogger().warning("Invalid cost multiplier for " + rawKey + ": " + multiplier);
+                plugin.getLogger().warning("Invalid cost multiplier for " + rawKey + " in " + sectionPath + ": " + multiplier);
                 continue;
             }
 

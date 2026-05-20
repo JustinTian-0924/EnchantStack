@@ -45,6 +45,7 @@ public final class EnchantStackSettings {
 
     private final Map<NamespacedKey, Integer> maxLevels;
     private final Map<NamespacedKey, Double> enchantmentCostMultipliers;
+    private final Map<NamespacedKey, Double> overVanillaCostMultipliers;
 
     public EnchantStackSettings(
             boolean enabled,
@@ -72,7 +73,8 @@ public final class EnchantStackSettings {
             boolean debugLogSkippedEnchantments,
             boolean debugNotifyPlayer,
             Map<NamespacedKey, Integer> maxLevels,
-            Map<NamespacedKey, Double> enchantmentCostMultipliers
+            Map<NamespacedKey, Double> enchantmentCostMultipliers,
+            Map<NamespacedKey, Double> overVanillaCostMultipliers
     ) {
         this.enabled = enabled;
         this.allowUnsafeItems = allowUnsafeItems;
@@ -101,6 +103,7 @@ public final class EnchantStackSettings {
         this.debugNotifyPlayer = debugNotifyPlayer;
         this.maxLevels = Collections.unmodifiableMap(new HashMap<>(maxLevels));
         this.enchantmentCostMultipliers = Collections.unmodifiableMap(new HashMap<>(enchantmentCostMultipliers));
+        this.overVanillaCostMultipliers = Collections.unmodifiableMap(new HashMap<>(overVanillaCostMultipliers));
     }
 
     public boolean enabled() {
@@ -211,6 +214,10 @@ public final class EnchantStackSettings {
         return enchantmentCostMultipliers;
     }
 
+    public Map<NamespacedKey, Double> overVanillaCostMultipliers() {
+        return overVanillaCostMultipliers;
+    }
+
     public int configuredMaxLevel(Enchantment enchantment) {
         return maxLevels.getOrDefault(enchantment.getKey(), enchantment.getMaxLevel());
     }
@@ -221,6 +228,14 @@ public final class EnchantStackSettings {
 
     public double costMultiplier(NamespacedKey enchantmentKey) {
         return enchantmentCostMultipliers.getOrDefault(enchantmentKey, 1.0D);
+    }
+
+    public double overVanillaCostMultiplier(Enchantment enchantment) {
+        return overVanillaCostMultipliers.getOrDefault(enchantment.getKey(), 1.0D);
+    }
+
+    public double overVanillaCostMultiplier(NamespacedKey enchantmentKey) {
+        return overVanillaCostMultipliers.getOrDefault(enchantmentKey, 1.0D);
     }
 
     private String normalizeDisplayMode(String mode) {

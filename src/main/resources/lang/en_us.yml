@@ -8,6 +8,7 @@ commands:
     success: "&a[EnchantStack] Config and language reloaded."
     language: "&7Language: &f{language}"
     enchantment-rules: "&7Loaded enchantment rules: &f{count}"
+    over-vanilla-cost-multipliers: "&7Loaded over-vanilla cost multiplier rules: &f{count}"
     cost-multipliers: "&7Loaded cost multiplier rules: &f{count}"
     payment-mode: "&7Experience payment mode: &f{mode}"
     protocol-client-bypass: "&7Protocol client bypass: &f{enabled} &7threshold=&f{threshold}"

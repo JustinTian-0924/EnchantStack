@@ -11,36 +11,151 @@ allow-unsafe-items: false
 # Enchantments not listed here will still use the original maximum level by default.
 # Accept short key: sharpness
 # Also accept full key: "minecraft:sharpness"
+# Notes:
+# - The provided "Changeling" row is treated as vanilla Channeling: channeling.
+# - The provided Power max "X" is interpreted as level 10.
+# - Minecraft curse ids are binding_curse and vanishing_curse.
 max-levels:
-  sharpness: 10
-  protection: 8
+  aqua_affinity: 1
+  bane_of_arthropods: 10
+  blast_protection: 5
+  breach: 5
+  channeling: 1
+  binding_curse: 1
+  vanishing_curse: 1
+  depth_strider: 3
+  density: 5
   efficiency: 10
-  unbreaking: 10
-  fortune: 6
-  power: 10
-  feather_falling: 8
-  looting: 6
-  fire_aspect: 4
-  sweeping_edge: 6
+  feather_falling: 4
+  fire_aspect: 3
+  fire_protection: 5
+  flame: 1
+  fortune: 5
+  frost_walker: 2
+  impaling: 5
+  infinity: 1
+  knockback: 5
+  looting: 5
+  loyalty: 3
+  luck_of_the_sea: 5
+  lure: 5
   mending: 1
+  multishot: 1
+  piercing: 5
+  power: 10
+  projectile_protection: 5
+  protection: 5
+  punch: 3
+  quick_charge: 4
+  respiration: 5
+  riptide: 3
+  sharpness: 10
+  silk_touch: 1
+  smite: 10
+  soul_speed: 5
+  sweeping_edge: 5
+  swift_sneak: 5
+  thorns: 5
+  unbreaking: 10
+  wind_burst: 3
 
-# Optional: per-enchantment XP cost multipliers.
-# Formula for each changed enchantment:
-# ceil((per-added-level * addedLevels + per-applied-enchant) * multiplier)
+# Base per-enchantment XP cost multipliers.
+# These apply to levels within each enchantment's vanilla maximum level, so they are kept close to vanilla.
+# Formula for the vanilla-range portion of each changed enchantment:
+# ceil((per-added-level * vanillaRangeAddedLevels + per-applied-enchant) * multiplier)
 # Enchantments not listed here use 1.0.
-# 0.5 = half price, 1.0 = normal price, 2.0 = double price, 0.0 = free enchant component.
 enchant-cost-multipliers:
-  sharpness: 1.5
-  protection: 1.25
-  efficiency: 1.0
-  unbreaking: 1.0
-  fortune: 1.5
-  power: 1.25
-  feather_falling: 1.25
-  looting: 1.5
-  fire_aspect: 1.25
-  sweeping_edge: 1.25
-  mending: 3.0
+  aqua_affinity: 1
+  bane_of_arthropods: 1
+  blast_protection: 1
+  breach: 1.5
+  channeling: 1.8
+  binding_curse: 0.5
+  vanishing_curse: 0.5
+  depth_strider: 1.2
+  density: 1.1
+  efficiency: 1
+  feather_falling: 1
+  fire_aspect: 1.2
+  fire_protection: 1
+  flame: 1.5
+  fortune: 1.6
+  frost_walker: 1.4
+  impaling: 1
+  infinity: 2.5
+  knockback: 1.2
+  looting: 1.6
+  loyalty: 1.1
+  luck_of_the_sea: 1.3
+  lure: 1.2
+  mending: 3
+  multishot: 1.4
+  piercing: 1.1
+  power: 1
+  projectile_protection: 1
+  protection: 1.1
+  punch: 1.2
+  quick_charge: 1.2
+  respiration: 1.2
+  riptide: 1.3
+  sharpness: 1
+  silk_touch: 2
+  smite: 1
+  soul_speed: 1.3
+  sweeping_edge: 1.2
+  swift_sneak: 1.3
+  thorns: 1.5
+  unbreaking: 1
+  wind_burst: 2
+
+# Extra cost multipliers for levels above the vanilla maximum.
+# Example: sharpness 5 -> 6 uses over-vanilla-cost-multipliers.sharpness instead of the normal sharpness multiplier.
+# This is the main balancing knob that keeps normal vanilla-range anvil work affordable while making Sharpness VI+, Efficiency VI+, etc. much more expensive.
+# Formula for the over-vanilla portion:
+# ceil(per-added-level * overVanillaAddedLevels * overVanillaMultiplier)
+over-vanilla-cost-multipliers:
+  aqua_affinity: 1
+  bane_of_arthropods: 12
+  blast_protection: 8
+  breach: 8
+  channeling: 1
+  binding_curse: 1
+  vanishing_curse: 1
+  depth_strider: 1
+  density: 1
+  efficiency: 10
+  feather_falling: 1
+  fire_aspect: 8
+  fire_protection: 8
+  flame: 1
+  fortune: 14
+  frost_walker: 1
+  impaling: 1
+  infinity: 1
+  knockback: 7
+  looting: 14
+  loyalty: 1
+  luck_of_the_sea: 9
+  lure: 8
+  mending: 1
+  multishot: 1
+  piercing: 6
+  power: 12
+  projectile_protection: 8
+  protection: 9
+  punch: 7
+  quick_charge: 6
+  respiration: 7
+  riptide: 1
+  sharpness: 12
+  silk_touch: 1
+  smite: 12
+  soul_speed: 8
+  sweeping_edge: 8
+  swift_sneak: 7
+  thorns: 10
+  unbreaking: 12
+  wind_burst: 1
 
 # The core of eliminating "too expensive", this raises the server-side maximum allowable xp consumption.
 cost:
@@ -67,7 +182,7 @@ experience-payment:
 
 # Display support for repairs/enchant merges costing 40+ levels.
 # Vanilla client hardcodes the anvil label to "Too Expensive!" at high visible costs.
-# Actual message text is now located in /lang/<language>.yml.
+# Actual message text is located in /lang/<language>.yml.
 display:
   # Recommended ProtocolLib method.
   # This sends a client-only ability packet while the player is using an anvil, making the vanilla client stop rendering
