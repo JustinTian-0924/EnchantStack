@@ -1,8 +1,8 @@
 name: EnchantStack
-version: 0.1.0
+version: 0.1.1
 main: basementhost.randomchad.EnchantStackPlugin
 api-version: '26.1.2'
-description: Configurable high-level enchantment stacking through anvils
+description: Allows configurable high-level enchantment stacking through anvils
 author: Random_Chad
 
 depend:

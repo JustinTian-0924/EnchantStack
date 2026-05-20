@@ -27,6 +27,7 @@ public final class EnchantStackCommand implements CommandExecutor {
             sender.sendMessage("§a[EnchantStack] Config reloaded.");
             sender.sendMessage("§7Loaded enchantment rules: §f" + settings.maxLevels().size());
             sender.sendMessage("§7Loaded cost multiplier rules: §f" + settings.enchantmentCostMultipliers().size());
+            sender.sendMessage("§7Experience payment mode: §f" + settings.experiencePaymentMode());
             sender.sendMessage("§7Protocol client bypass: §f" + settings.protocolClientBypassEnabled()
                     + " §7threshold=§f" + settings.protocolClientBypassThreshold());
             sender.sendMessage("§7Protocol cost spoof fallback: §f" + settings.protocolCostSpoofEnabled()

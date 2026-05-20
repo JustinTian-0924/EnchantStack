@@ -40,6 +40,13 @@ public final class SettingsLoader {
                 Math.max(0, config.getInt("penalty.linear.multiplier", 2)),
                 config.getInt("penalty.linear.offset", -1),
 
+                config.getString("experience-payment.mode", "vanilla-levels"),
+                config.getBoolean("experience-payment.raw-experience.message.enabled", true),
+                config.getString(
+                        "experience-payment.raw-experience.message.text",
+                        "&a[EnchantStack] Paid &6{xp-cost} XP &7({cost} levels equivalent). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7 XP."
+                ),
+
                 config.getBoolean("display.protocol-client-bypass.enabled", true),
                 Math.max(1, config.getInt("display.protocol-client-bypass.threshold", 40)),
 

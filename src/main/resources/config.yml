@@ -51,6 +51,20 @@ cost:
   # This can make the plugin feel closer to vanilla, but may also make costs climb faster.
   use-vanilla-cost-when-higher: false
 
+
+# Experience payment behavior when a player takes the anvil result.
+# vanilla-levels = vanilla behavior: a 60-level anvil cost removes 60 player levels.
+# raw-experience = converts the required levels into raw XP points, then subtracts that XP total.
+# Example: cost 60 levels => 8670 XP. A level 100 player has 30970 XP, so they become 22300 XP
+# after payment, which is level 87 + 157 XP into that level.
+experience-payment:
+  mode: vanilla-levels
+
+  raw-experience:
+    message:
+      enabled: true
+      text: "&a[EnchantStack] Paid &6{xp-cost} XP &7({cost} levels equivalent). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP."
+
 # Display support for repairs/enchant merges costing 40+ levels.
 # Vanilla client hardcodes the anvil label to "Too Expensive!" at high visible costs.
 display:
@@ -76,7 +90,7 @@ display:
     threshold: 40
     mode: chat
     cooldown-millis: 1500
-    text: "&e[EnchantStack] Actual anvil cost: &6{cost} &elevels&7. Your level: &a{player-level}&7. Can afford: &a{can-afford}&7."
+    text: "&e[EnchantStack] Cost: &6{cost} &elevels &7/ &6{xp-cost} XP&7. You have: &a{player-level} levels &7(&a{player-total-xp} XP&7). After raw-XP payment: &a{after-level}&7 level(s) + &a{after-level-exp} XP&7. Can afford: &a{can-afford}&7."
 
 # Cumulative penalty formula:
 # multiplier * n + offset

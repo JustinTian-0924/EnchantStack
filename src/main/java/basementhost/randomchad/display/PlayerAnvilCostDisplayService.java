@@ -2,6 +2,7 @@ package basementhost.randomchad.display;
 
 import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
+import basementhost.randomchad.util.MinecraftExperience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.GameMode;
@@ -36,9 +37,14 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
             return;
         }
 
+        int playerTotalXp = MinecraftExperience.getTotalExperience(player);
+        int xpCost = MinecraftExperience.totalExperienceAtLevel(realCost);
+        int afterTotalXp = Math.max(0, playerTotalXp - xpCost);
+        MinecraftExperience.LevelProgress afterProgress = MinecraftExperience.fromTotalExperience(afterTotalXp);
+
         long now = System.currentTimeMillis();
         LastNotice lastNotice = lastNotices.get(player.getUniqueId());
-        String key = realCost + ":" + clientDisplayedCost + ":" + player.getLevel();
+        String key = realCost + ":" + clientDisplayedCost + ":" + player.getLevel() + ":" + playerTotalXp + ":" + settings.experiencePaymentMode();
 
         if (lastNotice != null
                 && lastNotice.key().equals(key)
@@ -51,9 +57,17 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
         String rawMessage = settings.displayCostMessage()
                 .replace("{cost}", Integer.toString(realCost))
                 .replace("{display-cost}", Integer.toString(clientDisplayedCost))
+                .replace("{payment-mode}", settings.experiencePaymentMode())
                 .replace("{player-level}", Integer.toString(player.getLevel()))
+                .replace("{player-total-xp}", Integer.toString(playerTotalXp))
+                .replace("{xp-cost}", Integer.toString(xpCost))
+                .replace("{after-total-xp}", Integer.toString(afterTotalXp))
+                .replace("{after-level}", Integer.toString(afterProgress.level()))
+                .replace("{after-level-exp}", Integer.toString(afterProgress.experienceIntoLevel()))
+                .replace("{after-level-next-exp}", Integer.toString(afterProgress.experienceToNextLevel()))
                 .replace("{required-more}", Integer.toString(Math.max(0, realCost - player.getLevel())))
-                .replace("{can-afford}", canAfford(player, realCost) ? "yes" : "no");
+                .replace("{required-more-xp}", Integer.toString(Math.max(0, xpCost - playerTotalXp)))
+                .replace("{can-afford}", canAfford(player, realCost, xpCost, playerTotalXp, settings) ? "yes" : "no");
 
         Component message = LegacyComponentSerializer.legacyAmpersand().deserialize(rawMessage);
         String mode = settings.displayCostMessageMode();
@@ -67,8 +81,22 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
         }
     }
 
-    private boolean canAfford(Player player, int realCost) {
-        return player.getGameMode() == GameMode.CREATIVE || player.getLevel() >= realCost;
+    private boolean canAfford(
+            Player player,
+            int realCost,
+            int xpCost,
+            int playerTotalXp,
+            EnchantStackSettings settings
+    ) {
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            return true;
+        }
+
+        if (settings.rawExperiencePaymentEnabled()) {
+            return playerTotalXp >= xpCost;
+        }
+
+        return player.getLevel() >= realCost;
     }
 
     private record LastNotice(String key, long sentAtMillis) {

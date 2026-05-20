@@ -3,6 +3,7 @@ package basementhost.randomchad;
 import basementhost.randomchad.command.EnchantStackCommand;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.config.SettingsLoader;
+import basementhost.randomchad.listener.AnvilExperiencePaymentListener;
 import basementhost.randomchad.listener.AnvilListener;
 import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
 import basementhost.randomchad.protocol.ProtocolLibAnvilCostPacketAdapter;
@@ -33,6 +34,8 @@ public final class EnchantStackPlugin extends JavaPlugin {
                 new AnvilListener(this, operationTracker, protocolLibAnvilClientBypassService),
                 this
         );
+
+        getServer().getPluginManager().registerEvents(new AnvilExperiencePaymentListener(this), this);
 
         getServer().getPluginManager().registerEvents(protocolLibAnvilClientBypassService, this);
 

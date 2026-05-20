@@ -22,6 +22,11 @@ public final class EnchantStackSettings {
     private final int penaltyMultiplier;
     private final int penaltyOffset;
 
+    private final String experiencePaymentMode;
+    private final boolean rawExperiencePaymentEnabled;
+    private final boolean rawExperiencePaymentMessageEnabled;
+    private final String rawExperiencePaymentMessage;
+
     private final boolean protocolClientBypassEnabled;
     private final int protocolClientBypassThreshold;
 
@@ -52,6 +57,9 @@ public final class EnchantStackSettings {
             boolean useVanillaCostWhenHigher,
             int penaltyMultiplier,
             int penaltyOffset,
+            String experiencePaymentMode,
+            boolean rawExperiencePaymentMessageEnabled,
+            String rawExperiencePaymentMessage,
             boolean protocolClientBypassEnabled,
             int protocolClientBypassThreshold,
             boolean protocolCostSpoofEnabled,
@@ -77,6 +85,10 @@ public final class EnchantStackSettings {
         this.useVanillaCostWhenHigher = useVanillaCostWhenHigher;
         this.penaltyMultiplier = penaltyMultiplier;
         this.penaltyOffset = penaltyOffset;
+        this.experiencePaymentMode = normalizeExperiencePaymentMode(experiencePaymentMode);
+        this.rawExperiencePaymentEnabled = this.experiencePaymentMode.equals("raw-experience");
+        this.rawExperiencePaymentMessageEnabled = rawExperiencePaymentMessageEnabled;
+        this.rawExperiencePaymentMessage = rawExperiencePaymentMessage;
         this.protocolClientBypassEnabled = protocolClientBypassEnabled;
         this.protocolClientBypassThreshold = protocolClientBypassThreshold;
         this.protocolCostSpoofEnabled = protocolCostSpoofEnabled;
@@ -128,6 +140,22 @@ public final class EnchantStackSettings {
 
     public int penaltyOffset() {
         return penaltyOffset;
+    }
+
+    public String experiencePaymentMode() {
+        return experiencePaymentMode;
+    }
+
+    public boolean rawExperiencePaymentEnabled() {
+        return rawExperiencePaymentEnabled;
+    }
+
+    public boolean rawExperiencePaymentMessageEnabled() {
+        return rawExperiencePaymentMessageEnabled;
+    }
+
+    public String rawExperiencePaymentMessage() {
+        return rawExperiencePaymentMessage;
     }
 
     public boolean protocolClientBypassEnabled() {
@@ -213,5 +241,18 @@ public final class EnchantStackSettings {
         }
 
         return "chat";
+    }
+
+    private String normalizeExperiencePaymentMode(String mode) {
+        if (mode == null) {
+            return "vanilla-levels";
+        }
+
+        String normalized = mode.trim().toLowerCase(Locale.ROOT).replace('_', '-');
+        if (normalized.equals("raw-experience") || normalized.equals("xp-points") || normalized.equals("experience-points")) {
+            return "raw-experience";
+        }
+
+        return "vanilla-levels";
     }
 }
