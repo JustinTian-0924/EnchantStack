@@ -1,0 +1,72 @@
+package basementhost.randomchad;
+
+import basementhost.randomchad.command.EnchantStackCommand;
+import basementhost.randomchad.config.EnchantStackSettings;
+import basementhost.randomchad.config.SettingsLoader;
+import basementhost.randomchad.listener.AnvilListener;
+import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
+import basementhost.randomchad.protocol.ProtocolLibAnvilCostPacketAdapter;
+import basementhost.randomchad.service.OperationTracker;
+import org.bukkit.NamespacedKey;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class EnchantStackPlugin extends JavaPlugin {
+
+    private SettingsLoader settingsLoader;
+    private OperationTracker operationTracker;
+    private ProtocolLibAnvilCostPacketAdapter protocolLibAnvilCostPacketAdapter;
+    private ProtocolLibAnvilClientBypassService protocolLibAnvilClientBypassService;
+    private EnchantStackSettings settings;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+
+        this.settingsLoader = new SettingsLoader(this);
+        this.operationTracker = new OperationTracker(new NamespacedKey(this, "anvil_operations"));
+        this.protocolLibAnvilClientBypassService = new ProtocolLibAnvilClientBypassService(this);
+
+        reloadLocalSettings();
+
+        getServer().getPluginManager().registerEvents(
+                new AnvilListener(this, operationTracker, protocolLibAnvilClientBypassService),
+                this
+        );
+
+        getServer().getPluginManager().registerEvents(protocolLibAnvilClientBypassService, this);
+
+        this.protocolLibAnvilCostPacketAdapter = new ProtocolLibAnvilCostPacketAdapter(this);
+        this.protocolLibAnvilCostPacketAdapter.register();
+
+        PluginCommand command = getCommand("enchantstack");
+        if (command != null) {
+            command.setExecutor(new EnchantStackCommand(this));
+        } else {
+            getLogger().warning("Command enchantstack is not registered. Check plugin.yml.");
+        }
+
+        getLogger().info("EnchantStack enabled.");
+    }
+
+    @Override
+    public void onDisable() {
+        if (protocolLibAnvilCostPacketAdapter != null) {
+            protocolLibAnvilCostPacketAdapter.unregister();
+        }
+
+        if (protocolLibAnvilClientBypassService != null) {
+            protocolLibAnvilClientBypassService.resetAllOnlinePlayers();
+        }
+
+        getLogger().info("EnchantStack disabled.");
+    }
+
+    public void reloadLocalSettings() {
+        this.settings = settingsLoader.load();
+    }
+
+    public EnchantStackSettings settings() {
+        return settings;
+    }
+}

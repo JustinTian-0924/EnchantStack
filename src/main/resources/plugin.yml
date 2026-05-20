@@ -1,0 +1,20 @@
+name: EnchantStack
+version: 0.1.0
+main: basementhost.randomchad.EnchantStackPlugin
+api-version: '26.1.2'
+description: Configurable high-level enchantment stacking through anvils
+author: Random_Chad
+
+depend:
+  - ProtocolLib
+
+commands:
+  enchantstack:
+    description: EnchantStack admin command
+    usage: /enchantstack reload
+    permission: enchantstack.admin
+
+permissions:
+  enchantstack.admin:
+    description: Allows reloading EnchantStack config
+    default: op

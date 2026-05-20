@@ -1,0 +1,93 @@
+enabled: true
+
+# false = Adheres to the original item compatibility rules; for example, sharpness cannot be added to chest armor.
+# true = Allows illegal enchantments to be applied to incompatible items, but it is not recommended to enable this feature initially.
+allow-unsafe-items: false
+
+# Enchantments not listed here will still use the original maximum level by default.
+# Accept short key: sharpness
+# Also accept full key: "minecraft:sharpness"
+max-levels:
+  sharpness: 10
+  protection: 8
+  efficiency: 10
+  unbreaking: 10
+  fortune: 6
+  power: 10
+  feather_falling: 8
+  looting: 6
+  fire_aspect: 4
+  sweeping_edge: 6
+  mending: 1
+
+# Optional: per-enchantment XP cost multipliers.
+# Formula for each changed enchantment:
+# ceil((per-added-level * addedLevels + per-applied-enchant) * multiplier)
+# Enchantments not listed here use 1.0.
+# 0.5 = half price, 1.0 = normal price, 2.0 = double price, 0.0 = free enchant component.
+enchant-cost-multipliers:
+  sharpness: 1.5
+  protection: 1.25
+  efficiency: 1.0
+  unbreaking: 1.0
+  fortune: 1.5
+  power: 1.25
+  feather_falling: 1.25
+  looting: 1.5
+  fire_aspect: 1.25
+  sweeping_edge: 1.25
+  mending: 3.0
+
+# The core of eliminating "too expensive", this raises the server-side maximum allowable xp consumption.
+cost:
+  maximum-repair-cost: 1000000
+  base: 1
+  per-added-level: 1
+  per-applied-enchant: 0
+
+  # false is recommended.
+  # true means: if the vanilla anvil view has already calculated a higher cost,
+  # use that higher cost as the base before adding custom penalty and custom enchant cost.
+  # This can make the plugin feel closer to vanilla, but may also make costs climb faster.
+  use-vanilla-cost-when-higher: false
+
+# Display support for repairs/enchant merges costing 40+ levels.
+# Vanilla client hardcodes the anvil label to "Too Expensive!" at high visible costs.
+display:
+  # Recommended ProtocolLib method.
+  # This sends a client-only ability packet while the player is using an anvil, making the vanilla client stop rendering
+  # "Too Expensive!". The server still charges the real EnchantStack cost.
+  protocol-client-bypass:
+    enabled: true
+    threshold: 40
+
+  # Optional fallback.
+  # If enabled, the client UI will show this fake cost instead of the real cost.
+  # Keep disabled when protocol-client-bypass works, because enabled=true makes the UI show 39 instead of the real cost.
+  protocol-cost-spoof:
+    enabled: false
+    threshold: 40
+    spoofed-repair-cost: 39
+
+  # Player-facing real cost notice.
+  # mode: chat, actionbar, or both
+  message:
+    enabled: true
+    threshold: 40
+    mode: chat
+    cooldown-millis: 1500
+    text: "&e[EnchantStack] Actual anvil cost: &6{cost} &elevels&7. Your level: &a{player-level}&7. Can afford: &a{can-afford}&7."
+
+# Cumulative penalty formula:
+# multiplier * n + offset
+# Default: 2n - 1
+# Vanilla is approximately 2^n - 1
+penalty:
+  linear:
+    multiplier: 2
+    offset: -1
+
+debug:
+  enabled: false
+  log-skipped-enchantments: false
+  notify-player: false
