@@ -1,0 +1,28 @@
+general:
+  "yes": "是"
+  "no": "否"
+
+commands:
+  usage: "&e用法: /enchantstack reload"
+  reload:
+    success: "&a[EnchantStack] 配置与语言文件已重载。"
+    language: "&7当前语言: &f{language}"
+    enchantment-rules: "&7已加载附魔等级规则: &f{count}"
+    cost-multipliers: "&7已加载附魔费用倍率规则: &f{count}"
+    payment-mode: "&7经验扣除模式: &f{mode}"
+    protocol-client-bypass: "&7Protocol 客户端 Too Expensive 绕过: &f{enabled} &7阈值=&f{threshold}"
+    protocol-cost-spoof: "&7Protocol 费用伪装备用方案: &f{enabled} &7阈值=&f{threshold} &7伪装费用=&f{spoof}"
+    cost-message: "&7费用提示: &f{enabled} &7模式=&f{mode} &7阈值=&f{threshold}"
+    debug: "&7调试模式: &f{enabled}"
+
+display:
+  cost:
+    # experience-payment.mode 为 vanilla-levels 时使用。
+    vanilla-levels: "&e[EnchantStack] 消耗: &6{cost} &e级&7。当前等级: &a{player-level}&7。扣除后约为: &a{after-level} &7级。是否足够: &a{can-afford}&7。"
+
+    # experience-payment.mode 为 raw-experience 时使用。
+    raw-experience: "&e[EnchantStack] 消耗: &6{cost} &e级 &7/ &6{xp-cost} XP&7。你当前拥有: &a{player-level} 级 &7(&a{player-total-xp} XP&7)。扣除后: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。是否足够: &a{can-afford}&7。"
+
+payment:
+  raw-experience:
+    paid: "&a[EnchantStack] 已扣除 &6{xp-cost} XP &7(等价于 {cost} 级)。剩余: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。"

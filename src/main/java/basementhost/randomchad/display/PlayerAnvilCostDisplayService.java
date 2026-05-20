@@ -4,7 +4,6 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.util.MinecraftExperience;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -39,8 +38,17 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
 
         int playerTotalXp = MinecraftExperience.getTotalExperience(player);
         int xpCost = MinecraftExperience.totalExperienceAtLevel(realCost);
-        int afterTotalXp = Math.max(0, playerTotalXp - xpCost);
-        MinecraftExperience.LevelProgress afterProgress = MinecraftExperience.fromTotalExperience(afterTotalXp);
+        boolean rawPayment = settings.rawExperiencePaymentEnabled();
+
+        int afterTotalXp = rawPayment
+                ? Math.max(0, playerTotalXp - xpCost)
+                : Math.max(0, MinecraftExperience.totalExperienceAtLevel(Math.max(0, player.getLevel() - realCost)));
+
+        MinecraftExperience.LevelProgress afterProgress = rawPayment
+                ? MinecraftExperience.fromTotalExperience(afterTotalXp)
+                : MinecraftExperience.fromTotalExperience(afterTotalXp);
+
+        int afterVanillaLevel = Math.max(0, player.getLevel() - realCost);
 
         long now = System.currentTimeMillis();
         LastNotice lastNotice = lastNotices.get(player.getUniqueId());
@@ -54,22 +62,28 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
 
         lastNotices.put(player.getUniqueId(), new LastNotice(key, now));
 
-        String rawMessage = settings.displayCostMessage()
-                .replace("{cost}", Integer.toString(realCost))
-                .replace("{display-cost}", Integer.toString(clientDisplayedCost))
-                .replace("{payment-mode}", settings.experiencePaymentMode())
-                .replace("{player-level}", Integer.toString(player.getLevel()))
-                .replace("{player-total-xp}", Integer.toString(playerTotalXp))
-                .replace("{xp-cost}", Integer.toString(xpCost))
-                .replace("{after-total-xp}", Integer.toString(afterTotalXp))
-                .replace("{after-level}", Integer.toString(afterProgress.level()))
-                .replace("{after-level-exp}", Integer.toString(afterProgress.experienceIntoLevel()))
-                .replace("{after-level-next-exp}", Integer.toString(afterProgress.experienceToNextLevel()))
-                .replace("{required-more}", Integer.toString(Math.max(0, realCost - player.getLevel())))
-                .replace("{required-more-xp}", Integer.toString(Math.max(0, xpCost - playerTotalXp)))
-                .replace("{can-afford}", canAfford(player, realCost, xpCost, playerTotalXp, settings) ? "yes" : "no");
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("cost", Integer.toString(realCost));
+        placeholders.put("display-cost", Integer.toString(clientDisplayedCost));
+        placeholders.put("payment-mode", settings.experiencePaymentMode());
+        placeholders.put("player-level", Integer.toString(player.getLevel()));
+        placeholders.put("player-total-xp", Integer.toString(playerTotalXp));
+        placeholders.put("xp-cost", Integer.toString(xpCost));
+        placeholders.put("after-total-xp", Integer.toString(afterTotalXp));
+        placeholders.put("after-level", Integer.toString(rawPayment ? afterProgress.level() : afterVanillaLevel));
+        placeholders.put("after-level-exp", Integer.toString(rawPayment ? afterProgress.experienceIntoLevel() : 0));
+        placeholders.put("after-level-next-exp", Integer.toString(rawPayment ? afterProgress.experienceToNextLevel() : MinecraftExperience.experienceToNextLevel(afterVanillaLevel)));
+        placeholders.put("required-more", Integer.toString(Math.max(0, realCost - player.getLevel())));
+        placeholders.put("required-more-xp", Integer.toString(Math.max(0, xpCost - playerTotalXp)));
 
-        Component message = LegacyComponentSerializer.legacyAmpersand().deserialize(rawMessage);
+        boolean canAfford = canAfford(player, realCost, xpCost, playerTotalXp, settings);
+        placeholders.put("can-afford", plugin.language().raw(canAfford ? "general.yes" : "general.no"));
+
+        String languagePath = rawPayment
+                ? "display.cost.raw-experience"
+                : "display.cost.vanilla-levels";
+
+        Component message = plugin.language().component(languagePath, placeholders);
         String mode = settings.displayCostMessageMode();
 
         if (mode.equals("actionbar") || mode.equals("both")) {

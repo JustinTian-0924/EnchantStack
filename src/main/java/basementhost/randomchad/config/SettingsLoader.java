@@ -30,6 +30,7 @@ public final class SettingsLoader {
         EnchantStackSettings settings = new EnchantStackSettings(
                 config.getBoolean("enabled", true),
                 config.getBoolean("allow-unsafe-items", false),
+                config.getString("language", "en_us"),
 
                 Math.max(1, config.getInt("cost.maximum-repair-cost", 1_000_000)),
                 Math.max(0, config.getInt("cost.base", 1)),
@@ -42,10 +43,6 @@ public final class SettingsLoader {
 
                 config.getString("experience-payment.mode", "vanilla-levels"),
                 config.getBoolean("experience-payment.raw-experience.message.enabled", true),
-                config.getString(
-                        "experience-payment.raw-experience.message.text",
-                        "&a[EnchantStack] Paid &6{xp-cost} XP &7({cost} levels equivalent). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7 XP."
-                ),
 
                 config.getBoolean("display.protocol-client-bypass.enabled", true),
                 Math.max(1, config.getInt("display.protocol-client-bypass.threshold", 40)),
@@ -58,10 +55,6 @@ public final class SettingsLoader {
                 Math.max(1, config.getInt("display.message.threshold", config.getInt("display.actionbar.threshold", 40))),
                 config.getString("display.message.mode", "chat"),
                 Math.max(0L, config.getLong("display.message.cooldown-millis", 1500L)),
-                config.getString("display.message.text", config.getString(
-                        "display.actionbar.message",
-                        "&e[EnchantStack] Actual anvil cost: &6{cost} &elevels &7(Your level: {player-level})"
-                )),
 
                 config.getBoolean("debug.enabled", false),
                 config.getBoolean("debug.log-skipped-enchantments", false),

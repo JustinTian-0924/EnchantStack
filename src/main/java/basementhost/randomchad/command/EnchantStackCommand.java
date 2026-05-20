@@ -6,6 +6,8 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
+import java.util.Map;
+
 public final class EnchantStackCommand implements CommandExecutor {
 
     private final EnchantStackPlugin plugin;
@@ -24,24 +26,41 @@ public final class EnchantStackCommand implements CommandExecutor {
             plugin.reloadLocalSettings();
 
             EnchantStackSettings settings = plugin.settings();
-            sender.sendMessage("§a[EnchantStack] Config reloaded.");
-            sender.sendMessage("§7Loaded enchantment rules: §f" + settings.maxLevels().size());
-            sender.sendMessage("§7Loaded cost multiplier rules: §f" + settings.enchantmentCostMultipliers().size());
-            sender.sendMessage("§7Experience payment mode: §f" + settings.experiencePaymentMode());
-            sender.sendMessage("§7Protocol client bypass: §f" + settings.protocolClientBypassEnabled()
-                    + " §7threshold=§f" + settings.protocolClientBypassThreshold());
-            sender.sendMessage("§7Protocol cost spoof fallback: §f" + settings.protocolCostSpoofEnabled()
-                    + " §7threshold=§f" + settings.protocolCostSpoofThreshold()
-                    + " §7spoof=§f" + settings.protocolSpoofedRepairCost());
-            sender.sendMessage("§7Cost message: §f" + settings.displayCostMessageEnabled()
-                    + " §7mode=§f" + settings.displayCostMessageMode()
-                    + " §7threshold=§f" + settings.displayCostMessageThreshold());
-            sender.sendMessage("§7Debug mode: §f" + settings.debugEnabled());
+            sender.sendMessage(plugin.language().component("commands.reload.success"));
+            sender.sendMessage(plugin.language().component("commands.reload.language", Map.of(
+                    "language", plugin.language().activeLanguageCode()
+            )));
+            sender.sendMessage(plugin.language().component("commands.reload.enchantment-rules", Map.of(
+                    "count", Integer.toString(settings.maxLevels().size())
+            )));
+            sender.sendMessage(plugin.language().component("commands.reload.cost-multipliers", Map.of(
+                    "count", Integer.toString(settings.enchantmentCostMultipliers().size())
+            )));
+            sender.sendMessage(plugin.language().component("commands.reload.payment-mode", Map.of(
+                    "mode", settings.experiencePaymentMode()
+            )));
+            sender.sendMessage(plugin.language().component("commands.reload.protocol-client-bypass", Map.of(
+                    "enabled", Boolean.toString(settings.protocolClientBypassEnabled()),
+                    "threshold", Integer.toString(settings.protocolClientBypassThreshold())
+            )));
+            sender.sendMessage(plugin.language().component("commands.reload.protocol-cost-spoof", Map.of(
+                    "enabled", Boolean.toString(settings.protocolCostSpoofEnabled()),
+                    "threshold", Integer.toString(settings.protocolCostSpoofThreshold()),
+                    "spoof", Integer.toString(settings.protocolSpoofedRepairCost())
+            )));
+            sender.sendMessage(plugin.language().component("commands.reload.cost-message", Map.of(
+                    "enabled", Boolean.toString(settings.displayCostMessageEnabled()),
+                    "mode", settings.displayCostMessageMode(),
+                    "threshold", Integer.toString(settings.displayCostMessageThreshold())
+            )));
+            sender.sendMessage(plugin.language().component("commands.reload.debug", Map.of(
+                    "enabled", Boolean.toString(settings.debugEnabled())
+            )));
 
             return true;
         }
 
-        sender.sendMessage("§eUsage: /enchantstack reload");
+        sender.sendMessage(plugin.language().component("commands.usage"));
         return true;
     }
 }

@@ -5,7 +5,6 @@ import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.util.ItemEnchantments;
 import basementhost.randomchad.util.MinecraftExperience;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,6 +14,9 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.view.AnvilView;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public final class AnvilExperiencePaymentListener implements Listener {
 
@@ -65,10 +67,12 @@ public final class AnvilExperiencePaymentListener implements Listener {
 
         int rawExperienceCost = MinecraftExperience.totalExperienceAtLevel(anvilCostLevels);
         int beforeTotalExperience = MinecraftExperience.getTotalExperience(player);
+        int beforeLevel = player.getLevel();
 
         plugin.getServer().getScheduler().runTask(plugin, () -> applyRawExperiencePayment(
                 player,
                 beforeTotalExperience,
+                beforeLevel,
                 anvilCostLevels,
                 rawExperienceCost
         ));
@@ -90,6 +94,7 @@ public final class AnvilExperiencePaymentListener implements Listener {
     private void applyRawExperiencePayment(
             Player player,
             int beforeTotalExperience,
+            int beforeLevel,
             int anvilCostLevels,
             int rawExperienceCost
     ) {
@@ -114,17 +119,20 @@ public final class AnvilExperiencePaymentListener implements Listener {
         }
 
         MinecraftExperience.LevelProgress afterProgress = MinecraftExperience.fromTotalExperience(desiredTotalExperience);
-        String rawMessage = settings.rawExperiencePaymentMessage()
-                .replace("{cost}", Integer.toString(anvilCostLevels))
-                .replace("{xp-cost}", Integer.toString(rawExperienceCost))
-                .replace("{before-total-xp}", Integer.toString(beforeTotalExperience))
-                .replace("{after-total-xp}", Integer.toString(desiredTotalExperience))
-                .replace("{before-level}", Integer.toString(MinecraftExperience.fromTotalExperience(beforeTotalExperience).level()))
-                .replace("{after-level}", Integer.toString(afterProgress.level()))
-                .replace("{after-level-exp}", Integer.toString(afterProgress.experienceIntoLevel()))
-                .replace("{after-level-next-exp}", Integer.toString(afterProgress.experienceToNextLevel()));
+        MinecraftExperience.LevelProgress beforeProgress = MinecraftExperience.fromTotalExperience(beforeTotalExperience);
 
-        Component message = LegacyComponentSerializer.legacyAmpersand().deserialize(rawMessage);
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("cost", Integer.toString(anvilCostLevels));
+        placeholders.put("xp-cost", Integer.toString(rawExperienceCost));
+        placeholders.put("before-total-xp", Integer.toString(beforeTotalExperience));
+        placeholders.put("after-total-xp", Integer.toString(desiredTotalExperience));
+        placeholders.put("before-level", Integer.toString(beforeLevel));
+        placeholders.put("before-level-from-xp", Integer.toString(beforeProgress.level()));
+        placeholders.put("after-level", Integer.toString(afterProgress.level()));
+        placeholders.put("after-level-exp", Integer.toString(afterProgress.experienceIntoLevel()));
+        placeholders.put("after-level-next-exp", Integer.toString(afterProgress.experienceToNextLevel()));
+
+        Component message = plugin.language().component("payment.raw-experience.paid", placeholders);
         player.sendMessage(message);
     }
 }

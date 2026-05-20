@@ -24,9 +24,11 @@ public final class EnchantmentMerger {
 
     /**
      * Merges enchantments from right into result, using left as the authoritative baseline.
+     *
      * Important:
      * PrepareAnvilEvent#getResult() may already contain vanilla/Paper anvil enchantment changes.
      * Therefore, the final enchantment list must be rebuilt deterministically:
+     *
      * 1. Keep the vanilla result item itself so repair, rename and durability changes survive.
      * 2. Replace the vanilla result's enchantments with the exact left-side enchantments.
      * 3. Apply compatible right-side enchantments one by one using EnchantStack's rules.
@@ -97,7 +99,8 @@ public final class EnchantmentMerger {
     }
 
     private int calculateMergedLevel(int leftLevel, int rightLevel, int configuredMax) {
-        // If the item already has a level above the configured max, preserve it but do not allow this anvil operation to push it even higher.
+        // If the item already has a level above the configured max, preserve it but do not
+        // allow this anvil operation to push it even higher.
         if (leftLevel >= configuredMax) {
             return leftLevel;
         }
@@ -128,7 +131,7 @@ public final class EnchantmentMerger {
             return false;
         }
 
-        // Making existing enchantments are allowed to upgrade even if they are already above vanilla max level.
+        // Existing enchantments are allowed to upgrade even if they are already above vanilla max level.
         if (leftLevel > 0) {
             return true;
         }

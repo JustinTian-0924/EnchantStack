@@ -1,0 +1,28 @@
+general:
+  "yes": "yes"
+  "no": "no"
+
+commands:
+  usage: "&eUsage: /enchantstack reload"
+  reload:
+    success: "&a[EnchantStack] Config and language reloaded."
+    language: "&7Language: &f{language}"
+    enchantment-rules: "&7Loaded enchantment rules: &f{count}"
+    cost-multipliers: "&7Loaded cost multiplier rules: &f{count}"
+    payment-mode: "&7Experience payment mode: &f{mode}"
+    protocol-client-bypass: "&7Protocol client bypass: &f{enabled} &7threshold=&f{threshold}"
+    protocol-cost-spoof: "&7Protocol cost spoof fallback: &f{enabled} &7threshold=&f{threshold} &7spoof=&f{spoof}"
+    cost-message: "&7Cost message: &f{enabled} &7mode=&f{mode} &7threshold=&f{threshold}"
+    debug: "&7Debug mode: &f{enabled}"
+
+display:
+  cost:
+    # Used when experience-payment.mode is vanilla-levels.
+    vanilla-levels: "&e[EnchantStack] Cost: &6{cost} &elevels&7. Your level: &a{player-level}&7. After payment: &a{after-level} &7level(s). Can afford: &a{can-afford}&7."
+
+    # Used when experience-payment.mode is raw-experience.
+    raw-experience: "&e[EnchantStack] Cost: &6{cost} &elevels &7/ &6{xp-cost} XP&7. You have: &a{player-level} levels &7(&a{player-total-xp} XP&7). After payment: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP. Can afford: &a{can-afford}&7."
+
+payment:
+  raw-experience:
+    paid: "&a[EnchantStack] Paid &6{xp-cost} XP &7({cost} levels equivalent). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP."

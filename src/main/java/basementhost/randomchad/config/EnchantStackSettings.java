@@ -12,6 +12,7 @@ public final class EnchantStackSettings {
 
     private final boolean enabled;
     private final boolean allowUnsafeItems;
+    private final String language;
 
     private final int maximumRepairCost;
     private final int costBase;
@@ -25,7 +26,6 @@ public final class EnchantStackSettings {
     private final String experiencePaymentMode;
     private final boolean rawExperiencePaymentEnabled;
     private final boolean rawExperiencePaymentMessageEnabled;
-    private final String rawExperiencePaymentMessage;
 
     private final boolean protocolClientBypassEnabled;
     private final int protocolClientBypassThreshold;
@@ -38,7 +38,6 @@ public final class EnchantStackSettings {
     private final int displayCostMessageThreshold;
     private final String displayCostMessageMode;
     private final long displayCostMessageCooldownMillis;
-    private final String displayCostMessage;
 
     private final boolean debugEnabled;
     private final boolean debugLogSkippedEnchantments;
@@ -50,6 +49,7 @@ public final class EnchantStackSettings {
     public EnchantStackSettings(
             boolean enabled,
             boolean allowUnsafeItems,
+            String language,
             int maximumRepairCost,
             int costBase,
             int costPerAddedLevel,
@@ -59,7 +59,6 @@ public final class EnchantStackSettings {
             int penaltyOffset,
             String experiencePaymentMode,
             boolean rawExperiencePaymentMessageEnabled,
-            String rawExperiencePaymentMessage,
             boolean protocolClientBypassEnabled,
             int protocolClientBypassThreshold,
             boolean protocolCostSpoofEnabled,
@@ -69,7 +68,6 @@ public final class EnchantStackSettings {
             int displayCostMessageThreshold,
             String displayCostMessageMode,
             long displayCostMessageCooldownMillis,
-            String displayCostMessage,
             boolean debugEnabled,
             boolean debugLogSkippedEnchantments,
             boolean debugNotifyPlayer,
@@ -78,6 +76,7 @@ public final class EnchantStackSettings {
     ) {
         this.enabled = enabled;
         this.allowUnsafeItems = allowUnsafeItems;
+        this.language = normalizeLanguage(language);
         this.maximumRepairCost = maximumRepairCost;
         this.costBase = costBase;
         this.costPerAddedLevel = costPerAddedLevel;
@@ -88,7 +87,6 @@ public final class EnchantStackSettings {
         this.experiencePaymentMode = normalizeExperiencePaymentMode(experiencePaymentMode);
         this.rawExperiencePaymentEnabled = this.experiencePaymentMode.equals("raw-experience");
         this.rawExperiencePaymentMessageEnabled = rawExperiencePaymentMessageEnabled;
-        this.rawExperiencePaymentMessage = rawExperiencePaymentMessage;
         this.protocolClientBypassEnabled = protocolClientBypassEnabled;
         this.protocolClientBypassThreshold = protocolClientBypassThreshold;
         this.protocolCostSpoofEnabled = protocolCostSpoofEnabled;
@@ -98,7 +96,6 @@ public final class EnchantStackSettings {
         this.displayCostMessageThreshold = displayCostMessageThreshold;
         this.displayCostMessageMode = normalizeDisplayMode(displayCostMessageMode);
         this.displayCostMessageCooldownMillis = Math.max(0L, displayCostMessageCooldownMillis);
-        this.displayCostMessage = displayCostMessage;
         this.debugEnabled = debugEnabled;
         this.debugLogSkippedEnchantments = debugLogSkippedEnchantments;
         this.debugNotifyPlayer = debugNotifyPlayer;
@@ -112,6 +109,10 @@ public final class EnchantStackSettings {
 
     public boolean allowUnsafeItems() {
         return allowUnsafeItems;
+    }
+
+    public String language() {
+        return language;
     }
 
     public int maximumRepairCost() {
@@ -154,10 +155,6 @@ public final class EnchantStackSettings {
         return rawExperiencePaymentMessageEnabled;
     }
 
-    public String rawExperiencePaymentMessage() {
-        return rawExperiencePaymentMessage;
-    }
-
     public boolean protocolClientBypassEnabled() {
         return protocolClientBypassEnabled;
     }
@@ -192,10 +189,6 @@ public final class EnchantStackSettings {
 
     public long displayCostMessageCooldownMillis() {
         return displayCostMessageCooldownMillis;
-    }
-
-    public String displayCostMessage() {
-        return displayCostMessage;
     }
 
     public boolean debugEnabled() {
@@ -254,5 +247,13 @@ public final class EnchantStackSettings {
         }
 
         return "vanilla-levels";
+    }
+
+    private String normalizeLanguage(String language) {
+        if (language == null || language.isBlank()) {
+            return "en_us";
+        }
+
+        return language.trim().toLowerCase(Locale.ROOT).replace('-', '_');
     }
 }

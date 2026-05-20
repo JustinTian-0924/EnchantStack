@@ -4,6 +4,7 @@ import basementhost.randomchad.command.EnchantStackCommand;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.config.SettingsLoader;
 import basementhost.randomchad.listener.AnvilExperiencePaymentListener;
+import basementhost.randomchad.language.LanguageManager;
 import basementhost.randomchad.listener.AnvilListener;
 import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
 import basementhost.randomchad.protocol.ProtocolLibAnvilCostPacketAdapter;
@@ -18,11 +19,15 @@ public final class EnchantStackPlugin extends JavaPlugin {
     private OperationTracker operationTracker;
     private ProtocolLibAnvilCostPacketAdapter protocolLibAnvilCostPacketAdapter;
     private ProtocolLibAnvilClientBypassService protocolLibAnvilClientBypassService;
+    private LanguageManager languageManager;
     private EnchantStackSettings settings;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+
+        this.languageManager = new LanguageManager(this);
+        this.languageManager.saveBundledLanguageFiles();
 
         this.settingsLoader = new SettingsLoader(this);
         this.operationTracker = new OperationTracker(new NamespacedKey(this, "anvil_operations"));
@@ -67,9 +72,14 @@ public final class EnchantStackPlugin extends JavaPlugin {
 
     public void reloadLocalSettings() {
         this.settings = settingsLoader.load();
+        this.languageManager.reload(this.settings.language());
     }
 
     public EnchantStackSettings settings() {
         return settings;
+    }
+
+    public LanguageManager language() {
+        return languageManager;
     }
 }
