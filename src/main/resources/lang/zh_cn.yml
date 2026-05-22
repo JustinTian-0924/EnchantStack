@@ -3,7 +3,7 @@ general:
   "no": "否"
 
 commands:
-  usage: "&e用法: /enchantstack reload"
+  usage: "&e用法: /enchantstack reload &7或 &e/enchantstack rule <附魔>"
   reload:
     success: "&a[EnchantStack] 配置、enchant.yml 与语言文件已重载。"
     language: "&7当前语言: &f{language}"

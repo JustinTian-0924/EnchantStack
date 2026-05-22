@@ -83,11 +83,24 @@ public final class EnchantmentCostRule {
         }
 
         String normalized = rawUse.trim().toLowerCase(Locale.ROOT).replace('_', '-');
-        if (normalized.equals("xp") || normalized.equals("raw-experience") || normalized.equals("experience-points")) {
+
+        if (normalized.equals("level") || normalized.equals("levels")) {
+            return "level";
+        }
+
+        if (normalized.equals("experience")
+                || normalized.equals("exp")
+                || normalized.equals("xp")
+                || normalized.equals("raw-experience")
+                || normalized.equals("experience-points")) {
             return "experience";
         }
 
-        if (normalized.equals("both") || normalized.equals("level-and-experience") || normalized.equals("level+experience")) {
+        if (normalized.equals("both")
+                || normalized.equals("level-and-experience")
+                || normalized.equals("levels-and-experience")
+                || normalized.equals("level+experience")
+                || normalized.equals("levels+experience")) {
             return "both";
         }
 

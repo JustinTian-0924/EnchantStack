@@ -5,6 +5,7 @@ import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.display.PlayerAnvilCostDisplayService;
 import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
 import basementhost.randomchad.model.CostBreakdown;
+import basementhost.randomchad.model.EnchantmentCostRule;
 import basementhost.randomchad.model.MergeResult;
 import basementhost.randomchad.service.AnvilCostCalculator;
 import basementhost.randomchad.service.EnchantmentMerger;
@@ -195,19 +196,25 @@ public final class AnvilListener implements Listener {
 
         plugin.getLogger().info(summary);
 
-        mergeResult.changes().forEach(change -> plugin.getLogger().info(
-                "[EnchantStack Debug] Applied "
-                        + change.enchantmentKey()
-                        + ": left=" + change.leftLevel()
-                        + ", right=" + change.rightLevel()
-                        + ", result=" + change.resultLevel()
-                        + ", addedLevels=" + change.addedLevels()
-                        + ", vanillaMax=" + change.vanillaMaxLevel()
-                        + ", levelCost=" + costCalculator.calculateChangeCostParts(change).levelCost()
-                        + ", experienceCost=" + costCalculator.calculateChangeCostParts(change).experienceCost()
-                        + ", changeCostAsLevels=" + costCalculator.calculateChangeCost(change)
-                        + ", configuredMax=" + change.configuredMaxLevel()
-        ));
+        mergeResult.changes().forEach(change -> {
+            EnchantmentCostRule rule = settings.enchantmentRule(change.enchantmentKey());
+            String ruleUse = rule == null ? "<missing>" : rule.use();
+
+            plugin.getLogger().info(
+                    "[EnchantStack Debug] Applied "
+                            + change.enchantmentKey()
+                            + ": left=" + change.leftLevel()
+                            + ", right=" + change.rightLevel()
+                            + ", result=" + change.resultLevel()
+                            + ", addedLevels=" + change.addedLevels()
+                            + ", vanillaMax=" + change.vanillaMaxLevel()
+                            + ", ruleUse=" + ruleUse
+                            + ", levelCost=" + costCalculator.calculateChangeCostParts(change).levelCost()
+                            + ", experienceCost=" + costCalculator.calculateChangeCostParts(change).experienceCost()
+                            + ", changeCostAsLevels=" + costCalculator.calculateChangeCost(change)
+                            + ", configuredMax=" + change.configuredMaxLevel()
+            );
+        });
 
         if (settings.debugLogSkippedEnchantments()) {
             mergeResult.skippedReasons().forEach(reason ->

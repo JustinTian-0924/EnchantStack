@@ -153,7 +153,20 @@ public final class SettingsLoader {
                     : highestConfiguredLevel;
 
             String use = ruleSection.getString("use", "level");
-            result.put(key, new EnchantmentCostRule(key, use, maxLevel, levelCosts));
+            if (result.containsKey(key)) {
+                plugin.getLogger().warning("Duplicate enchantment rule in enchant.yml for " + key
+                        + " while reading section '" + rawKey + "'. The later rule will override the earlier rule.");
+            }
+
+            EnchantmentCostRule rule = new EnchantmentCostRule(key, use, maxLevel, levelCosts);
+            result.put(key, rule);
+
+            if (plugin.getConfig().getBoolean("debug.enabled", false)) {
+                plugin.getLogger().info("[EnchantStack Debug] Loaded enchant rule " + key
+                        + " use=" + rule.use()
+                        + " max-level=" + rule.maxLevel()
+                        + " configured-levels=" + rule.levelCosts().size());
+            }
         }
 
         return result;

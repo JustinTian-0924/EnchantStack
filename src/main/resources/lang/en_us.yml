@@ -3,7 +3,7 @@ general:
   "no": "no"
 
 commands:
-  usage: "&eUsage: /enchantstack reload"
+  usage: "&eUsage: /enchantstack reload &7or &e/enchantstack rule <enchantment>"
   reload:
     success: "&a[EnchantStack] Config, enchant.yml and language files reloaded."
     language: "&7Language: &f{language}"
