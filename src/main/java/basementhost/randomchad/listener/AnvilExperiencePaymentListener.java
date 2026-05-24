@@ -106,7 +106,7 @@ public final class AnvilExperiencePaymentListener implements Listener {
             return;
         }
 
-        plugin.anvilCostCache().remove(player);
+        AnvilCostCache.CachedAnvilCost cachedCostBeforeRemoval = plugin.anvilCostCache().get(player);
 
         int afterVanillaTotalExperience = MinecraftExperience.getTotalExperience(player);
 
@@ -121,6 +121,7 @@ public final class AnvilExperiencePaymentListener implements Listener {
 
         EnchantStackSettings settings = plugin.settings();
         if (settings == null || !settings.rawExperiencePaymentMessageEnabled()) {
+            plugin.anvilCostCache().remove(player);
             return;
         }
 
@@ -138,7 +139,24 @@ public final class AnvilExperiencePaymentListener implements Listener {
         placeholders.put("after-level-exp", Integer.toString(afterProgress.experienceIntoLevel()));
         placeholders.put("after-level-next-exp", Integer.toString(afterProgress.experienceToNextLevel()));
 
+        if (cachedCostBeforeRemoval != null) {
+            placeholders.put("original-cost", Integer.toString(cachedCostBeforeRemoval.originalLevelCost()));
+            placeholders.put("original-xp-cost", Integer.toString(cachedCostBeforeRemoval.originalRawExperienceCost()));
+            placeholders.put("discount-applied", plugin.language().raw(cachedCostBeforeRemoval.discountApplied() ? "general.yes" : "general.no"));
+            placeholders.put("discount-source", cachedCostBeforeRemoval.discountSource());
+            placeholders.put("discount-trait", String.format(java.util.Locale.ROOT, "%.2f", cachedCostBeforeRemoval.discountTraitValue()));
+            placeholders.put("discount-percent", String.format(java.util.Locale.ROOT, "%.2f", cachedCostBeforeRemoval.discountPercent()));
+        } else {
+            placeholders.put("original-cost", Integer.toString(anvilCostLevels));
+            placeholders.put("original-xp-cost", Integer.toString(rawExperienceCost));
+            placeholders.put("discount-applied", plugin.language().raw("general.no"));
+            placeholders.put("discount-source", "none");
+            placeholders.put("discount-trait", "0.00");
+            placeholders.put("discount-percent", "0.00");
+        }
+
         Component message = plugin.language().component("payment.raw-experience.paid", placeholders);
         player.sendMessage(message);
+        plugin.anvilCostCache().remove(player);
     }
 }

@@ -384,15 +384,15 @@ mending:
   use: experience
   max-level: 1
   1:
-    level: 18
-    experience: 3890
+    level: 22
+    experience: 2890
 
 multishot:
   use: experience
   max-level: 1
   1:
     level: 8
-    experience: 400
+    experience: 600
 
 piercing:
   use: experience
@@ -714,22 +714,22 @@ unbreaking:
     experience: 2700
   5:
     level: 25
-    experience: 6400
+    experience: 4400
   6:
     level: 40
-    experience: 14400
+    experience: 7200
   7:
     level: 60
-    experience: 28800
+    experience: 14400
   8:
     level: 80
-    experience: 56400
+    experience: 19200
   9:
     level: 90
-    experience: 102400
+    experience: 28800
   10:
     level: 100
-    experience: 204800
+    experience: 51200
 
 wind_burst:
   use: experience
@@ -743,3 +743,22 @@ wind_burst:
   3:
     level: 12
     experience: 1730
+
+lunge:
+  use: experience
+  max-level: 5
+  1:
+    level: 4
+    experience: 100
+  2:
+    level: 8
+    experience: 400
+  3:
+    level: 12
+    experience: 1730
+  4:
+    level: 18
+    experience: 3430
+  5:
+    level: 24
+    experience: 5630

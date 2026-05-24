@@ -4,6 +4,7 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.display.PlayerAnvilCostDisplayService;
 import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
+import basementhost.randomchad.integration.AuraSkillsAnvilDiscountIntegration;
 import basementhost.randomchad.model.CostBreakdown;
 import basementhost.randomchad.model.EnchantmentCostRule;
 import basementhost.randomchad.model.MergeResult;
@@ -26,6 +27,7 @@ public final class AnvilListener implements Listener {
     private final OperationTracker operationTracker;
     private final ProtocolLibAnvilClientBypassService clientBypassService;
     private final PlayerAnvilCostDisplayService displayService;
+    private final AuraSkillsAnvilDiscountIntegration auraSkillsIntegration;
 
     public AnvilListener(
             EnchantStackPlugin plugin,
@@ -36,6 +38,7 @@ public final class AnvilListener implements Listener {
         this.operationTracker = operationTracker;
         this.clientBypassService = clientBypassService;
         this.displayService = new PlayerAnvilCostDisplayService(plugin);
+        this.auraSkillsIntegration = new AuraSkillsAnvilDiscountIntegration(plugin);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -104,6 +107,10 @@ public final class AnvilListener implements Listener {
                 mergeResult
         );
 
+        if (event.getView().getPlayer() instanceof org.bukkit.entity.Player player) {
+            cost = auraSkillsIntegration.apply(player, cost, settings);
+        }
+
         operationTracker.writeOperationPenalty(result, operations, cost.storedPenalty());
 
         if (supportedEnchantOperation) {
@@ -128,9 +135,8 @@ public final class AnvilListener implements Listener {
 
         displayService.showCost(
                 event.getView().getPlayer(),
-                cost.finalCost(),
-                visibleCost,
-                cost.rawExperienceCost()
+                cost,
+                visibleCost
         );
 
         debug(event, mergeResult, cost, costCalculator, operations, levelIncrease, vanillaViewCost);
@@ -191,7 +197,13 @@ public final class AnvilListener implements Listener {
                 + ", enchantmentExperienceCost=" + cost.enchantmentExperienceCost()
                 + ", experienceCostAsLevels=" + cost.experienceCostAsLevels()
                 + ", rawExperienceCost=" + cost.rawExperienceCost()
+                + ", originalRawExperienceCost=" + cost.originalRawExperienceCost()
                 + ", finalCost=" + cost.finalCost()
+                + ", originalFinalCost=" + cost.originalFinalCost()
+                + ", anvilDiscountApplied=" + cost.anvilDiscountApplied()
+                + ", anvilDiscountSource=" + cost.anvilDiscountSource()
+                + ", anvilDiscountTrait=" + String.format(java.util.Locale.ROOT, "%.4f", cost.anvilDiscountTraitValue())
+                + ", anvilDiscountPercent=" + String.format(java.util.Locale.ROOT, "%.2f", cost.anvilDiscountPercent())
                 + ", maxRepairCost=" + cost.maximumRepairCostHint();
 
         plugin.getLogger().info(summary);

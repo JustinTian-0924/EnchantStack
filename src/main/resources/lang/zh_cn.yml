@@ -11,17 +11,18 @@ commands:
     payment-mode: "&7经验扣除模式: &f{mode}"
     protocol-client-bypass: "&7Protocol 客户端 Too Expensive 绕过: &f{enabled} &7阈值=&f{threshold}"
     protocol-cost-spoof: "&7Protocol 费用伪装备用方案: &f{enabled} &7阈值=&f{threshold} &7伪装费用=&f{spoof}"
+    auraskills: "&7AuraSkills 兼容: &f{enabled} &7铁砧折扣=&f{discount-enabled} &7最大折扣=&f{max-percent}%"
     cost-message: "&7费用提示: &f{enabled} &7模式=&f{mode} &7阈值=&f{threshold}"
     debug: "&7调试模式: &f{enabled}"
 
 display:
   cost:
     # experience-payment.mode 为 vanilla-levels 时使用。
-    vanilla-levels: "&e[EnchantStack] 消耗: &6{cost} &e级&7。当前等级: &a{player-level}&7。扣除后约为: &a{after-level} &7级。是否足够: &a{can-afford}&7。"
+    vanilla-levels: "&e[EnchantStack] 消耗: &6{cost} &e级&7。原始费用: &f{original-cost}&7。折扣: &b{discount-percent}% &7({discount-source})。当前等级: &a{player-level}&7。扣除后约为: &a{after-level} &7级。是否足够: &a{can-afford}&7。"
 
     # experience-payment.mode 为 raw-experience 时使用。
-    raw-experience: "&e[EnchantStack] 消耗: &6{cost} &e级 &7/ &6{xp-cost} XP&7。你当前拥有: &a{player-level} 级 &7(&a{player-total-xp} XP&7)。扣除后: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。是否足够: &a{can-afford}&7。"
+    raw-experience: "&e[EnchantStack] 消耗: &6{cost} &e级 &7/ &6{xp-cost} XP&7。原始费用: &f{original-cost} 级 / {original-xp-cost} XP&7。折扣: &b{discount-percent}% &7({discount-source})。当前拥有: &a{player-level} 级 &7(&a{player-total-xp} XP&7)。扣除后: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。是否足够: &a{can-afford}&7。"
 
 payment:
   raw-experience:
-    paid: "&a[EnchantStack] 已扣除 &6{xp-cost} XP &7（铁砧显示费用：{cost} 级）。剩余: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。"
+    paid: "&a[EnchantStack] 已扣除 &6{xp-cost} XP &7（显示费用：{cost} 级，原始：{original-xp-cost} XP）。折扣: &b{discount-percent}% &7({discount-source})。剩余: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。"

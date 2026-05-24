@@ -1,5 +1,5 @@
 name: EnchantStack
-version: 0.3.2
+version: 0.4.0
 main: basementhost.randomchad.EnchantStackPlugin
 api-version: '26.1.2'
 description: Allows configurable high-level enchantment stacking through anvils
@@ -7,6 +7,9 @@ author: Random_Chad
 
 depend:
   - ProtocolLib
+
+softdepend:
+  - AuraSkills
 
 commands:
   enchantstack:

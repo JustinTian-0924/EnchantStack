@@ -59,6 +59,38 @@ display:
     mode: chat
     cooldown-millis: 1500
 
+
+# Optional integrations with other plugins.
+integrations:
+  auraskills:
+    enabled: true
+
+    # Applies AuraSkills' Anvil Discount trait to EnchantStack's anvil cost.
+    # The integration is optional: if AuraSkills is not installed, EnchantStack will continue normally.
+    anvil-discount:
+      enabled: true
+
+      # EnchantStack reads AuraSkills Traits.ANVIL_DISCOUNT through the AuraSkills API.
+      # By default, a trait value of 25 means a 25% discount.
+      # If your AuraSkills stats.yml formula outputs a smaller decimal value, increase this multiplier.
+      multiplier: 1.0
+
+      # Safety cap to prevent free or nearly free endgame enchantment operations.
+      max-percent: 90.0
+
+      # Apply the discount to the visible anvil level cost.
+      apply-to-level-cost: true
+
+      # Apply the same discount to exact XP costs in experience-payment.mode: raw-experience.
+      apply-to-raw-experience-cost: true
+
+      # floor, round, or ceil.
+      rounding: floor
+
+      # Minimum cost after discount when the original cost is above 0.
+      minimum-level-cost: 1
+      minimum-raw-experience-cost: 1
+
 # Cumulative penalty formula:
 # multiplier * n + offset
 # Default: 2n - 1
