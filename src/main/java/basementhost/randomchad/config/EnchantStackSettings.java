@@ -38,16 +38,6 @@ public final class EnchantStackSettings {
     private final String displayCostMessageMode;
     private final long displayCostMessageCooldownMillis;
 
-    private final boolean auraSkillsIntegrationEnabled;
-    private final boolean auraSkillsAnvilDiscountEnabled;
-    private final double auraSkillsAnvilDiscountMultiplier;
-    private final double auraSkillsAnvilDiscountMaxPercent;
-    private final boolean auraSkillsAnvilDiscountApplyToLevelCost;
-    private final boolean auraSkillsAnvilDiscountApplyToRawExperienceCost;
-    private final String auraSkillsAnvilDiscountRounding;
-    private final int auraSkillsAnvilDiscountMinimumLevelCost;
-    private final int auraSkillsAnvilDiscountMinimumRawExperienceCost;
-
     private final boolean debugEnabled;
     private final boolean debugLogSkippedEnchantments;
     private final boolean debugNotifyPlayer;
@@ -75,15 +65,6 @@ public final class EnchantStackSettings {
             int displayCostMessageThreshold,
             String displayCostMessageMode,
             long displayCostMessageCooldownMillis,
-            boolean auraSkillsIntegrationEnabled,
-            boolean auraSkillsAnvilDiscountEnabled,
-            double auraSkillsAnvilDiscountMultiplier,
-            double auraSkillsAnvilDiscountMaxPercent,
-            boolean auraSkillsAnvilDiscountApplyToLevelCost,
-            boolean auraSkillsAnvilDiscountApplyToRawExperienceCost,
-            String auraSkillsAnvilDiscountRounding,
-            int auraSkillsAnvilDiscountMinimumLevelCost,
-            int auraSkillsAnvilDiscountMinimumRawExperienceCost,
             boolean debugEnabled,
             boolean debugLogSkippedEnchantments,
             boolean debugNotifyPlayer,
@@ -109,15 +90,6 @@ public final class EnchantStackSettings {
         this.displayCostMessageThreshold = displayCostMessageThreshold;
         this.displayCostMessageMode = normalizeDisplayMode(displayCostMessageMode);
         this.displayCostMessageCooldownMillis = Math.max(0L, displayCostMessageCooldownMillis);
-        this.auraSkillsIntegrationEnabled = auraSkillsIntegrationEnabled;
-        this.auraSkillsAnvilDiscountEnabled = auraSkillsAnvilDiscountEnabled;
-        this.auraSkillsAnvilDiscountMultiplier = Math.max(0.0D, auraSkillsAnvilDiscountMultiplier);
-        this.auraSkillsAnvilDiscountMaxPercent = clampDouble(auraSkillsAnvilDiscountMaxPercent, 0.0D, 100.0D);
-        this.auraSkillsAnvilDiscountApplyToLevelCost = auraSkillsAnvilDiscountApplyToLevelCost;
-        this.auraSkillsAnvilDiscountApplyToRawExperienceCost = auraSkillsAnvilDiscountApplyToRawExperienceCost;
-        this.auraSkillsAnvilDiscountRounding = normalizeDiscountRounding(auraSkillsAnvilDiscountRounding);
-        this.auraSkillsAnvilDiscountMinimumLevelCost = Math.max(0, auraSkillsAnvilDiscountMinimumLevelCost);
-        this.auraSkillsAnvilDiscountMinimumRawExperienceCost = Math.max(0, auraSkillsAnvilDiscountMinimumRawExperienceCost);
         this.debugEnabled = debugEnabled;
         this.debugLogSkippedEnchantments = debugLogSkippedEnchantments;
         this.debugNotifyPlayer = debugNotifyPlayer;
@@ -210,42 +182,6 @@ public final class EnchantStackSettings {
         return displayCostMessageCooldownMillis;
     }
 
-    public boolean auraSkillsIntegrationEnabled() {
-        return auraSkillsIntegrationEnabled;
-    }
-
-    public boolean auraSkillsAnvilDiscountEnabled() {
-        return auraSkillsAnvilDiscountEnabled;
-    }
-
-    public double auraSkillsAnvilDiscountMultiplier() {
-        return auraSkillsAnvilDiscountMultiplier;
-    }
-
-    public double auraSkillsAnvilDiscountMaxPercent() {
-        return auraSkillsAnvilDiscountMaxPercent;
-    }
-
-    public boolean auraSkillsAnvilDiscountApplyToLevelCost() {
-        return auraSkillsAnvilDiscountApplyToLevelCost;
-    }
-
-    public boolean auraSkillsAnvilDiscountApplyToRawExperienceCost() {
-        return auraSkillsAnvilDiscountApplyToRawExperienceCost;
-    }
-
-    public String auraSkillsAnvilDiscountRounding() {
-        return auraSkillsAnvilDiscountRounding;
-    }
-
-    public int auraSkillsAnvilDiscountMinimumLevelCost() {
-        return auraSkillsAnvilDiscountMinimumLevelCost;
-    }
-
-    public int auraSkillsAnvilDiscountMinimumRawExperienceCost() {
-        return auraSkillsAnvilDiscountMinimumRawExperienceCost;
-    }
-
     public boolean debugEnabled() {
         return debugEnabled;
     }
@@ -328,25 +264,5 @@ public final class EnchantStackSettings {
         }
 
         return language.trim().toLowerCase(Locale.ROOT).replace('-', '_');
-    }
-
-    private String normalizeDiscountRounding(String rounding) {
-        if (rounding == null) {
-            return "floor";
-        }
-
-        String normalized = rounding.trim().toLowerCase(Locale.ROOT).replace('_', '-');
-        if (normalized.equals("floor") || normalized.equals("round") || normalized.equals("ceil")) {
-            return normalized;
-        }
-
-        return "floor";
-    }
-
-    private double clampDouble(double value, double min, double max) {
-        if (Double.isNaN(value) || Double.isInfinite(value)) {
-            return min;
-        }
-        return Math.max(min, Math.min(max, value));
     }
 }

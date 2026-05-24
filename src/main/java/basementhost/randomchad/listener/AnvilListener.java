@@ -3,8 +3,8 @@ package basementhost.randomchad.listener;
 import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.display.PlayerAnvilCostDisplayService;
-import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
 import basementhost.randomchad.integration.AuraSkillsAnvilDiscountIntegration;
+import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
 import basementhost.randomchad.model.CostBreakdown;
 import basementhost.randomchad.model.EnchantmentCostRule;
 import basementhost.randomchad.model.MergeResult;
@@ -135,8 +135,9 @@ public final class AnvilListener implements Listener {
 
         displayService.showCost(
                 event.getView().getPlayer(),
-                cost,
-                visibleCost
+                cost.finalCost(),
+                visibleCost,
+                cost.rawExperienceCost()
         );
 
         debug(event, mergeResult, cost, costCalculator, operations, levelIncrease, vanillaViewCost);

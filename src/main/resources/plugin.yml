@@ -2,13 +2,14 @@ name: EnchantStack
 version: 0.4.0
 main: basementhost.randomchad.EnchantStackPlugin
 api-version: '26.1.2'
-description: Allows configurable high-level enchantment stacking through anvils
+description: Allows configurable high-level enchantment stacking through anvils and XP bottles
 author: Random_Chad
 
 depend:
   - ProtocolLib
 
 softdepend:
+  - Vault
   - AuraSkills
 
 commands:
@@ -16,8 +17,15 @@ commands:
     description: EnchantStack admin command
     usage: /enchantstack reload
     permission: enchantstack.admin
+  xpbottle:
+    description: Store raw experience into custom XP bottles
+    usage: /xpbottle <experience-per-bottle> <bottles>
+    permission: enchantstack.xpbottle
 
 permissions:
   enchantstack.admin:
     description: Allows reloading EnchantStack config
     default: op
+  enchantstack.xpbottle:
+    description: Allows creating EnchantStack XP bottles
+    default: true

@@ -87,15 +87,15 @@ public final class CostBreakdown {
 
         return new CostBreakdown(
                 discountedFinalCost,
-                this.originalFinalCost,
-                this.storedPenalty,
-                this.enchantmentCost,
-                this.enchantmentLevelCost,
-                this.enchantmentExperienceCost,
-                this.experienceCostAsLevels,
+                originalFinalCost,
+                storedPenalty,
+                enchantmentCost,
+                enchantmentLevelCost,
+                enchantmentExperienceCost,
+                experienceCostAsLevels,
                 discountedRawExperienceCost,
-                this.originalRawExperienceCost,
-                Math.max(Math.max(1, maximumRepairCost), discountedFinalCost),
+                originalRawExperienceCost,
+                Math.max(maximumRepairCost, discountedFinalCost),
                 true,
                 discount.source(),
                 discount.traitValue(),
@@ -115,10 +115,6 @@ public final class CostBreakdown {
         return storedPenalty;
     }
 
-    /**
-     * Level-form enchantment cost used by the anvil UI.
-     * This includes direct level costs plus the level-equivalent of configured experience costs.
-     */
     public int enchantmentCost() {
         return enchantmentCost;
     }
@@ -135,9 +131,6 @@ public final class CostBreakdown {
         return experienceCostAsLevels;
     }
 
-    /**
-     * Exact raw XP cost used by experience-payment.mode: raw-experience.
-     */
     public int rawExperienceCost() {
         return rawExperienceCost;
     }

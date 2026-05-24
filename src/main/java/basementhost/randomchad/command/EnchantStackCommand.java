@@ -53,11 +53,6 @@ public final class EnchantStackCommand implements CommandExecutor {
                     "mode", settings.displayCostMessageMode(),
                     "threshold", Integer.toString(settings.displayCostMessageThreshold())
             )));
-            sender.sendMessage(plugin.language().component("commands.reload.auraskills", Map.of(
-                    "enabled", Boolean.toString(settings.auraSkillsIntegrationEnabled()),
-                    "discount-enabled", Boolean.toString(settings.auraSkillsAnvilDiscountEnabled()),
-                    "max-percent", String.format(java.util.Locale.ROOT, "%.2f", settings.auraSkillsAnvilDiscountMaxPercent())
-            )));
             sender.sendMessage(plugin.language().component("commands.reload.debug", Map.of(
                     "enabled", Boolean.toString(settings.debugEnabled())
             )));

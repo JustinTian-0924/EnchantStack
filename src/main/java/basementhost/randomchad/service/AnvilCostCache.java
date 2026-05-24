@@ -18,13 +18,7 @@ public final class AnvilCostCache {
 
         costs.put(player.getUniqueId(), new CachedAnvilCost(
                 cost.finalCost(),
-                cost.originalFinalCost(),
                 cost.rawExperienceCost(),
-                cost.originalRawExperienceCost(),
-                cost.anvilDiscountApplied(),
-                cost.anvilDiscountSource(),
-                cost.anvilDiscountTraitValue(),
-                cost.anvilDiscountPercent(),
                 System.currentTimeMillis()
         ));
     }
@@ -58,16 +52,6 @@ public final class AnvilCostCache {
         costs.clear();
     }
 
-    public record CachedAnvilCost(
-            int levelCost,
-            int originalLevelCost,
-            int rawExperienceCost,
-            int originalRawExperienceCost,
-            boolean discountApplied,
-            String discountSource,
-            double discountTraitValue,
-            double discountPercent,
-            long createdAtMillis
-    ) {
+    public record CachedAnvilCost(int levelCost, int rawExperienceCost, long createdAtMillis) {
     }
 }

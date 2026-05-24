@@ -1,15 +1,19 @@
 package basementhost.randomchad;
 
 import basementhost.randomchad.command.EnchantStackCommand;
+import basementhost.randomchad.command.XpBottleCommand;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.config.SettingsLoader;
 import basementhost.randomchad.listener.AnvilExperiencePaymentListener;
+import basementhost.randomchad.listener.XpBottleListener;
 import basementhost.randomchad.language.LanguageManager;
 import basementhost.randomchad.listener.AnvilListener;
 import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
 import basementhost.randomchad.protocol.ProtocolLibAnvilCostPacketAdapter;
 import basementhost.randomchad.service.OperationTracker;
 import basementhost.randomchad.service.AnvilCostCache;
+import basementhost.randomchad.service.VaultEconomyService;
+import basementhost.randomchad.service.XpBottleService;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -22,6 +26,9 @@ public final class EnchantStackPlugin extends JavaPlugin {
     private ProtocolLibAnvilClientBypassService protocolLibAnvilClientBypassService;
     private LanguageManager languageManager;
     private AnvilCostCache anvilCostCache;
+    private VaultEconomyService vaultEconomyService;
+    private XpBottleService xpBottleService;
+    private NamespacedKey xpBottleExperienceKey;
     private EnchantStackSettings settings;
 
     @Override
@@ -34,6 +41,9 @@ public final class EnchantStackPlugin extends JavaPlugin {
         this.settingsLoader = new SettingsLoader(this);
         this.operationTracker = new OperationTracker(new NamespacedKey(this, "anvil_operations"));
         this.anvilCostCache = new AnvilCostCache();
+        this.vaultEconomyService = new VaultEconomyService(this);
+        this.xpBottleService = new XpBottleService(this, vaultEconomyService);
+        this.xpBottleExperienceKey = new NamespacedKey(this, "xp_bottle_experience");
         this.protocolLibAnvilClientBypassService = new ProtocolLibAnvilClientBypassService(this);
 
         reloadLocalSettings();
@@ -44,6 +54,7 @@ public final class EnchantStackPlugin extends JavaPlugin {
         );
 
         getServer().getPluginManager().registerEvents(new AnvilExperiencePaymentListener(this), this);
+        getServer().getPluginManager().registerEvents(new XpBottleListener(this, xpBottleService), this);
 
         getServer().getPluginManager().registerEvents(protocolLibAnvilClientBypassService, this);
 
@@ -55,6 +66,13 @@ public final class EnchantStackPlugin extends JavaPlugin {
             command.setExecutor(new EnchantStackCommand(this));
         } else {
             getLogger().warning("Command enchantstack is not registered. Check plugin.yml.");
+        }
+
+        PluginCommand xpBottleCommand = getCommand("xpbottle");
+        if (xpBottleCommand != null) {
+            xpBottleCommand.setExecutor(new XpBottleCommand(this, xpBottleService));
+        } else {
+            getLogger().warning("Command xpbottle is not registered. Check plugin.yml.");
         }
 
         getLogger().info("EnchantStack enabled.");
@@ -92,5 +110,13 @@ public final class EnchantStackPlugin extends JavaPlugin {
 
     public AnvilCostCache anvilCostCache() {
         return anvilCostCache;
+    }
+
+    public NamespacedKey xpBottleExperienceKey() {
+        return xpBottleExperienceKey;
+    }
+
+    public XpBottleService xpBottleService() {
+        return xpBottleService;
     }
 }

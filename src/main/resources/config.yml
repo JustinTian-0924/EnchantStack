@@ -55,41 +55,9 @@ display:
   # mode: chat, actionbar, or both
   message:
     enabled: true
-    threshold: 40
+    threshold: 10
     mode: chat
     cooldown-millis: 1500
-
-
-# Optional integrations with other plugins.
-integrations:
-  auraskills:
-    enabled: true
-
-    # Applies AuraSkills' Anvil Discount trait to EnchantStack's anvil cost.
-    # The integration is optional: if AuraSkills is not installed, EnchantStack will continue normally.
-    anvil-discount:
-      enabled: true
-
-      # EnchantStack reads AuraSkills Traits.ANVIL_DISCOUNT through the AuraSkills API.
-      # By default, a trait value of 25 means a 25% discount.
-      # If your AuraSkills stats.yml formula outputs a smaller decimal value, increase this multiplier.
-      multiplier: 1.0
-
-      # Safety cap to prevent free or nearly free endgame enchantment operations.
-      max-percent: 90.0
-
-      # Apply the discount to the visible anvil level cost.
-      apply-to-level-cost: true
-
-      # Apply the same discount to exact XP costs in experience-payment.mode: raw-experience.
-      apply-to-raw-experience-cost: true
-
-      # floor, round, or ceil.
-      rounding: floor
-
-      # Minimum cost after discount when the original cost is above 0.
-      minimum-level-cost: 1
-      minimum-raw-experience-cost: 1
 
 # Cumulative penalty formula:
 # multiplier * n + offset
@@ -104,3 +72,60 @@ debug:
   enabled: false
   log-skipped-enchantments: false
   notify-player: false
+
+# XP Bottle feature.
+# /xpbottle <experience-per-bottle> <bottles>
+# Example: /xpbottle 300 10
+# - removes 3000 raw XP from the player
+# - requires 10 glass bottles in main hand
+# - with bottlexplost: 0.01, each filled bottle stores 297 XP
+# - with bottleprice: 0.01, the command costs 30 currency through Vault
+xpbottle:
+  enabled: true
+
+  # Container material for filled XP bottles.
+  # potion = water-bottle style item; safest default because it cannot be thrown like Bottle o' Enchanting.
+  # experience_bottle = legacy look; listener tries to block throwing, but potion is recommended.
+  item-material: potion
+
+  # Vault price per requested XP before loss.
+  # /xpbottle 300 10 with bottleprice 0.01 costs 300 * 10 * 0.01 = 30.
+  bottleprice: 0.01
+
+  # XP loss rate while bottling.
+  # 0.01 means 1% loss. 300 requested XP becomes 297 stored XP.
+  bottlexplost: 0.01
+
+  # true = using a filled XP bottle consumes the bottle completely.
+  # false = using it returns one empty glass bottle.
+  bottleconsume: true
+
+  min-experience-per-bottle: 1
+  max-experience-per-bottle: 1000000
+  max-bottles-per-command: 16
+
+# Optional integrations with other plugins.
+integrations:
+  auraskills:
+    enabled: true
+
+    # Applies AuraSkills' Anvil Discount trait to EnchantStack's anvil cost.
+    # The integration is optional: if AuraSkills is not installed, EnchantStack will continue normally.
+    anvil-discount:
+      enabled: true
+
+      # By default, a trait value of 25 means a 25% discount.
+      # If your AuraSkills config outputs 0.25 for 25%, set multiplier to 100.0.
+      multiplier: 1.0
+
+      # Safety cap to prevent free or nearly free endgame enchantment operations.
+      max-percent: 90.0
+
+      apply-to-level-cost: true
+      apply-to-raw-experience-cost: true
+
+      # floor, round, or ceil.
+      rounding: floor
+
+      minimum-level-cost: 1
+      minimum-raw-experience-cost: 1

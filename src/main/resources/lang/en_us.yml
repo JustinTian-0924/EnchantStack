@@ -11,18 +11,42 @@ commands:
     payment-mode: "&7Experience payment mode: &f{mode}"
     protocol-client-bypass: "&7Protocol client bypass: &f{enabled} &7threshold=&f{threshold}"
     protocol-cost-spoof: "&7Protocol cost spoof fallback: &f{enabled} &7threshold=&f{threshold} &7spoof=&f{spoof}"
-    auraskills: "&7AuraSkills integration: &f{enabled} &7anvil discount=&f{discount-enabled} &7max discount=&f{max-percent}%"
     cost-message: "&7Cost message: &f{enabled} &7mode=&f{mode} &7threshold=&f{threshold}"
     debug: "&7Debug mode: &f{enabled}"
 
 display:
   cost:
     # Used when experience-payment.mode is vanilla-levels.
-    vanilla-levels: "&e[EnchantStack] Cost: &6{cost} &elevels&7. Original: &f{original-cost}&7. Discount: &b{discount-percent}% &7({discount-source}). Your level: &a{player-level}&7. After payment: &a{after-level} &7level(s). Can afford: &a{can-afford}&7."
+    vanilla-levels: "&e[EnchantStack] Cost: &6{cost} &elevels&7. Your level: &a{player-level}&7. After payment: &a{after-level} &7level(s). Can afford: &a{can-afford}&7."
 
     # Used when experience-payment.mode is raw-experience.
-    raw-experience: "&e[EnchantStack] Cost: &6{cost} &elevels &7/ &6{xp-cost} XP&7. Original: &f{original-cost} levels / {original-xp-cost} XP&7. Discount: &b{discount-percent}% &7({discount-source}). You have: &a{player-level} levels &7(&a{player-total-xp} XP&7). After payment: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP. Can afford: &a{can-afford}&7."
+    raw-experience: "&e[EnchantStack] Cost: &6{cost} &elevels &7/ &6{xp-cost} XP&7. You have: &a{player-level} levels &7(&a{player-total-xp} XP&7). After payment: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP. Can afford: &a{can-afford}&7."
 
 payment:
   raw-experience:
-    paid: "&a[EnchantStack] Paid &6{xp-cost} XP &7(display cost: {cost} levels, original: {original-xp-cost} XP). Discount: &b{discount-percent}% &7({discount-source}). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP."
+    paid: "&a[EnchantStack] Paid &6{xp-cost} XP &7(anvil display cost: {cost} levels). Remaining: &a{after-level}&7 level(s) + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP."
+
+xpbottle:
+  item:
+    name: "&bBottled Experience &7({xp} XP)"
+    lore:
+      xp: "&7Stored XP: &a{xp}"
+      use: "&7Right-click to absorb this experience."
+  command:
+    players-only: "&c[EnchantStack] Only players can use this command."
+    disabled: "&c[EnchantStack] XP bottles are disabled."
+    usage: "&eUsage: /xpbottle <experience-per-bottle> <bottles>"
+    invalid-number: "&c[EnchantStack] Experience and bottle count must be valid whole numbers."
+    invalid-experience: "&c[EnchantStack] Experience per bottle must be between {min} and {max}."
+    invalid-bottles: "&c[EnchantStack] Bottle count must be between 1 and {max}."
+    need-glass-bottles: "&c[EnchantStack] Hold at least {bottles} empty glass bottle(s) in your main hand."
+    stored-zero: "&c[EnchantStack] The configured bottling loss would store 0 XP. Lower xpbottle.bottlexplost or increase the requested XP."
+    too-large: "&c[EnchantStack] That conversion is too large."
+    not-enough-xp: "&c[EnchantStack] Not enough XP. Required: {required-xp}, current: {current-xp}."
+    economy-unavailable: "&c[EnchantStack] Vault economy is required for XP bottling prices, but no economy provider is available."
+    not-enough-money: "&c[EnchantStack] You need {money} to bottle this experience."
+    payment-failed: "&c[EnchantStack] Economy payment failed: {error}"
+    success: "&a[EnchantStack] Created &b{bottles} &aXP bottle(s). Each stores &b{stored-xp} XP&a from &f{requested-xp} XP&a. Total stored: &b{total-stored-xp} XP&a. Cost: &6{money}&a. Loss: &c{loss-rate}%&a."
+  use:
+    invalid: "&c[EnchantStack] This XP bottle is invalid."
+    success: "&a[EnchantStack] You absorbed &b{xp} XP&a."

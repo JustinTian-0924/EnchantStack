@@ -11,18 +11,42 @@ commands:
     payment-mode: "&7经验扣除模式: &f{mode}"
     protocol-client-bypass: "&7Protocol 客户端 Too Expensive 绕过: &f{enabled} &7阈值=&f{threshold}"
     protocol-cost-spoof: "&7Protocol 费用伪装备用方案: &f{enabled} &7阈值=&f{threshold} &7伪装费用=&f{spoof}"
-    auraskills: "&7AuraSkills 兼容: &f{enabled} &7铁砧折扣=&f{discount-enabled} &7最大折扣=&f{max-percent}%"
     cost-message: "&7费用提示: &f{enabled} &7模式=&f{mode} &7阈值=&f{threshold}"
     debug: "&7调试模式: &f{enabled}"
 
 display:
   cost:
     # experience-payment.mode 为 vanilla-levels 时使用。
-    vanilla-levels: "&e[EnchantStack] 消耗: &6{cost} &e级&7。原始费用: &f{original-cost}&7。折扣: &b{discount-percent}% &7({discount-source})。当前等级: &a{player-level}&7。扣除后约为: &a{after-level} &7级。是否足够: &a{can-afford}&7。"
+    vanilla-levels: "&e[EnchantStack] 消耗: &6{cost} &e级&7。当前等级: &a{player-level}&7。扣除后约为: &a{after-level} &7级。是否足够: &a{can-afford}&7。"
 
     # experience-payment.mode 为 raw-experience 时使用。
-    raw-experience: "&e[EnchantStack] 消耗: &6{cost} &e级 &7/ &6{xp-cost} XP&7。原始费用: &f{original-cost} 级 / {original-xp-cost} XP&7。折扣: &b{discount-percent}% &7({discount-source})。当前拥有: &a{player-level} 级 &7(&a{player-total-xp} XP&7)。扣除后: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。是否足够: &a{can-afford}&7。"
+    raw-experience: "&e[EnchantStack] 消耗: &6{cost} &e级 &7/ &6{xp-cost} XP&7。你当前拥有: &a{player-level} 级 &7(&a{player-total-xp} XP&7)。扣除后: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。是否足够: &a{can-afford}&7。"
 
 payment:
   raw-experience:
-    paid: "&a[EnchantStack] 已扣除 &6{xp-cost} XP &7（显示费用：{cost} 级，原始：{original-xp-cost} XP）。折扣: &b{discount-percent}% &7({discount-source})。剩余: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。"
+    paid: "&a[EnchantStack] 已扣除 &6{xp-cost} XP &7（铁砧显示费用：{cost} 级）。剩余: &a{after-level}&7 级 + &a{after-level-exp}&7/&a{after-level-next-exp} &7XP。"
+
+xpbottle:
+  item:
+    name: "&b瓶装经验 &7({xp} XP)"
+    lore:
+      xp: "&7储存经验: &a{xp}"
+      use: "&7右键使用以吸收其中经验。"
+  command:
+    players-only: "&c[EnchantStack] 只有玩家可以使用该指令。"
+    disabled: "&c[EnchantStack] 经验瓶功能已关闭。"
+    usage: "&e用法: /xpbottle <每瓶经验> <瓶数>"
+    invalid-number: "&c[EnchantStack] 经验数量和瓶数必须是有效整数。"
+    invalid-experience: "&c[EnchantStack] 每瓶经验必须在 {min} 到 {max} 之间。"
+    invalid-bottles: "&c[EnchantStack] 瓶数必须在 1 到 {max} 之间。"
+    need-glass-bottles: "&c[EnchantStack] 请在主手持有至少 {bottles} 个空玻璃瓶。"
+    stored-zero: "&c[EnchantStack] 当前损耗配置会导致每瓶储存 0 XP。请降低 xpbottle.bottlexplost 或提高装瓶经验。"
+    too-large: "&c[EnchantStack] 本次转换数量过大。"
+    not-enough-xp: "&c[EnchantStack] 经验不足。需要: {required-xp}，当前: {current-xp}。"
+    economy-unavailable: "&c[EnchantStack] 当前配置需要 Vault 经济插件，但没有可用经济服务。"
+    not-enough-money: "&c[EnchantStack] 你需要 {money} 才能装瓶这些经验。"
+    payment-failed: "&c[EnchantStack] 经济扣费失败: {error}"
+    success: "&a[EnchantStack] 已创建 &b{bottles} &a个经验瓶。每瓶储存 &b{stored-xp} XP&a，原始每瓶 &f{requested-xp} XP&a。总储存: &b{total-stored-xp} XP&a。花费: &6{money}&a。损耗: &c{loss-rate}%&a。"
+  use:
+    invalid: "&c[EnchantStack] 该经验瓶无效。"
+    success: "&a[EnchantStack] 你吸收了 &b{xp} XP&a。"

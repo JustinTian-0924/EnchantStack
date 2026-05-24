@@ -58,16 +58,6 @@ public final class SettingsLoader {
                 config.getString("display.message.mode", "chat"),
                 Math.max(0L, config.getLong("display.message.cooldown-millis", 1500L)),
 
-                config.getBoolean("integrations.auraskills.enabled", true),
-                config.getBoolean("integrations.auraskills.anvil-discount.enabled", true),
-                Math.max(0.0D, config.getDouble("integrations.auraskills.anvil-discount.multiplier", 1.0D)),
-                clampDouble(config.getDouble("integrations.auraskills.anvil-discount.max-percent", 90.0D), 0.0D, 100.0D),
-                config.getBoolean("integrations.auraskills.anvil-discount.apply-to-level-cost", true),
-                config.getBoolean("integrations.auraskills.anvil-discount.apply-to-raw-experience-cost", true),
-                config.getString("integrations.auraskills.anvil-discount.rounding", "floor"),
-                Math.max(0, config.getInt("integrations.auraskills.anvil-discount.minimum-level-cost", 1)),
-                Math.max(0, config.getInt("integrations.auraskills.anvil-discount.minimum-raw-experience-cost", 1)),
-
                 config.getBoolean("debug.enabled", false),
                 config.getBoolean("debug.log-skipped-enchantments", false),
                 config.getBoolean("debug.notify-player", false),
@@ -183,13 +173,6 @@ public final class SettingsLoader {
     }
 
     private int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
-    }
-
-    private double clampDouble(double value, double min, double max) {
-        if (Double.isNaN(value) || Double.isInfinite(value)) {
-            return min;
-        }
         return Math.max(min, Math.min(max, value));
     }
 

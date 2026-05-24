@@ -32,7 +32,8 @@ public final class AuraSkillsAnvilDiscountIntegration {
             return cost;
         }
 
-        if (!settings.auraSkillsIntegrationEnabled() || !settings.auraSkillsAnvilDiscountEnabled()) {
+        if (!plugin.getConfig().getBoolean("integrations.auraskills.enabled", true)
+                || !plugin.getConfig().getBoolean("integrations.auraskills.anvil-discount.enabled", true)) {
             return cost;
         }
 
@@ -44,27 +45,27 @@ public final class AuraSkillsAnvilDiscountIntegration {
 
         try {
             double traitValue = readAnvilDiscountTrait(player, auraSkills);
-            double discountPercent = calculateDiscountPercent(traitValue, settings);
-
+            double discountPercent = calculateDiscountPercent(traitValue);
             if (discountPercent <= 0.0D) {
                 return cost;
             }
 
-            int discountedLevelCost = settings.auraSkillsAnvilDiscountApplyToLevelCost()
-                    ? discount(cost.finalCost(), discountPercent, settings.auraSkillsAnvilDiscountMinimumLevelCost(), settings)
+            boolean applyToLevel = plugin.getConfig().getBoolean("integrations.auraskills.anvil-discount.apply-to-level-cost", true);
+            boolean applyToRawXp = plugin.getConfig().getBoolean("integrations.auraskills.anvil-discount.apply-to-raw-experience-cost", true);
+
+            int discountedLevelCost = applyToLevel
+                    ? discount(cost.finalCost(), discountPercent, plugin.getConfig().getInt("integrations.auraskills.anvil-discount.minimum-level-cost", 1))
                     : cost.finalCost();
 
-            int discountedRawExperienceCost = settings.auraSkillsAnvilDiscountApplyToRawExperienceCost()
-                    ? discount(cost.rawExperienceCost(), discountPercent, settings.auraSkillsAnvilDiscountMinimumRawExperienceCost(), settings)
+            int discountedRawExperienceCost = applyToRawXp
+                    ? discount(cost.rawExperienceCost(), discountPercent, plugin.getConfig().getInt("integrations.auraskills.anvil-discount.minimum-raw-experience-cost", 1))
                     : cost.rawExperienceCost();
 
             AnvilDiscountResult result = AnvilDiscountResult.applied(
                     "AuraSkills",
                     traitValue,
                     discountPercent,
-                    cost.finalCost(),
                     discountedLevelCost,
-                    cost.rawExperienceCost(),
                     discountedRawExperienceCost
             );
 
@@ -96,7 +97,7 @@ public final class AuraSkillsAnvilDiscountIntegration {
                 return 0.0D;
             }
         } catch (NoSuchMethodException ignored) {
-            // Older/newer AuraSkills API shape: continue and try to read the trait.
+            // Keep compatibility with API variants that do not expose isLoaded().
         }
 
         Class<?> traitClass = Class.forName(TRAIT_CLASS, true, classLoader);
@@ -113,38 +114,39 @@ public final class AuraSkillsAnvilDiscountIntegration {
         return 0.0D;
     }
 
-
     @SuppressWarnings({"rawtypes", "unchecked"})
     private Object enumValue(Class<?> enumClass, String name) {
         return Enum.valueOf((Class) enumClass.asSubclass(Enum.class), name);
     }
 
-    private double calculateDiscountPercent(double traitValue, EnchantStackSettings settings) {
-        double percent = traitValue * settings.auraSkillsAnvilDiscountMultiplier();
+    private double calculateDiscountPercent(double traitValue) {
+        double multiplier = Math.max(0.0D, plugin.getConfig().getDouble("integrations.auraskills.anvil-discount.multiplier", 1.0D));
+        double maxPercent = Math.max(0.0D, Math.min(100.0D, plugin.getConfig().getDouble("integrations.auraskills.anvil-discount.max-percent", 90.0D)));
+        double percent = traitValue * multiplier;
         if (Double.isNaN(percent) || Double.isInfinite(percent)) {
             return 0.0D;
         }
-
-        return Math.max(0.0D, Math.min(settings.auraSkillsAnvilDiscountMaxPercent(), percent));
+        return Math.max(0.0D, Math.min(maxPercent, percent));
     }
 
-    private int discount(int originalCost, double discountPercent, int minimumCost, EnchantStackSettings settings) {
+    private int discount(int originalCost, double discountPercent, int configuredMinimumCost) {
         if (originalCost <= 0) {
             return 0;
         }
 
         double multiplier = Math.max(0.0D, 1.0D - discountPercent / 100.0D);
         double raw = originalCost * multiplier;
+        String rounding = plugin.getConfig().getString("integrations.auraskills.anvil-discount.rounding", "floor");
 
-        int discounted = switch (settings.auraSkillsAnvilDiscountRounding()) {
+        int discounted = switch (rounding == null ? "floor" : rounding.toLowerCase(java.util.Locale.ROOT)) {
             case "ceil" -> (int) Math.ceil(raw);
             case "round" -> (int) Math.round(raw);
             default -> (int) Math.floor(raw);
         };
 
-        int minimum = Math.max(0, minimumCost);
-        if (minimum > 0) {
-            discounted = Math.max(minimum, discounted);
+        int minimumCost = Math.max(0, configuredMinimumCost);
+        if (minimumCost > 0) {
+            discounted = Math.max(minimumCost, discounted);
         }
 
         return Math.max(0, discounted);
@@ -154,7 +156,6 @@ public final class AuraSkillsAnvilDiscountIntegration {
         if (loggedAvailable) {
             return;
         }
-
         loggedAvailable = true;
         plugin.getLogger().info("AuraSkills integration enabled: applying Traits.ANVIL_DISCOUNT to EnchantStack anvil costs.");
     }
@@ -163,7 +164,6 @@ public final class AuraSkillsAnvilDiscountIntegration {
         if (loggedUnavailable) {
             return;
         }
-
         loggedUnavailable = true;
         plugin.getLogger().info(message);
     }
