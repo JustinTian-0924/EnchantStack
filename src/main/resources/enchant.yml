@@ -19,746 +19,948 @@ aqua_affinity:
   use: experience
   max-level: 1
   1:
-    level: 5
-    experience: 200
+    level: 8
+    experience: 128
 
 bane_of_arthropods:
   use: experience
   max-level: 10
   1:
-    level: 1
-    experience: 25
-  2:
-    level: 2
-    experience: 50
-  3:
     level: 3
-    experience: 75
-  4:
+    experience: 33
+  2:
     level: 5
-    experience: 160
+    experience: 65
+  3:
+    level: 10
+    experience: 180
+  4:
+    level: 15
+    experience: 345
   5:
-    level: 7
-    experience: 310
+    level: 25
+    experience: 1000
   6:
-    level: 9
-    experience: 510
+    level: 35
+    experience: 2000
   7:
-    level: 11
-    experience: 1450
+    level: 45
+    experience: 4000
   8:
-    level: 14
-    experience: 2350
+    level: 55
+    experience: 7000
   9:
-    level: 18
-    experience: 3890
+    level: 65
+    experience: 10900
   10:
-    level: 23
-    experience: 6350
+    level: 75
+    experience: 15500
 
 blast_protection:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
-  3:
-    level: 7
-    experience: 310
-  4:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
+  4:
+    level: 20
+    experience: 600
   5:
-    level: 18
-    experience: 3890
+    level: 40
+    experience: 3000
 
 breach:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
   4:
-    level: 16
-    experience: 3070
+    level: 20
+    experience: 600
   5:
-    level: 25
-    experience: 7500
+    level: 40
+    experience: 3000
 
 channeling:
   use: experience
   max-level: 1
   1:
-    level: 12
-    experience: 1730
+    level: 15
+    experience: 345
 
 binding_curse:
   use: experience
   max-level: 1
   1:
-    level: 2
-    experience: 50
+    level: 3
+    experience: 33
 
 vanishing_curse:
   use: experience
   max-level: 1
   1:
-    level: 2
-    experience: 50
+    level: 3
+    experience: 33
 
 depth_strider:
   use: experience
   max-level: 3
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
 
 density:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
-  3:
-    level: 7
-    experience: 310
-  4:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
+  4:
+    level: 20
+    experience: 600
   5:
-    level: 16
-    experience: 3070
+    level: 40
+    experience: 3000
 
 efficiency:
   use: experience
   max-level: 10
   1:
-    level: 1
-    experience: 25
-  2:
-    level: 2
-    experience: 50
-  3:
-    level: 3
-    experience: 75
-  4:
     level: 5
-    experience: 160
+    experience: 65
+  2:
+    level: 10
+    experience: 180
+  3:
+    level: 15
+    experience: 345
+  4:
+    level: 25
+    experience: 1000
   5:
-    level: 8
-    experience: 320
+    level: 35
+    experience: 2000
   6:
-    level: 12
-    experience: 640
+    level: 45
+    experience: 4000
   7:
-    level: 16
-    experience: 2560
+    level: 55
+    experience: 7000
   8:
-    level: 24
-    experience: 7680
+    level: 65
+    experience: 10900
   9:
-    level: 30
-    experience: 14400
+    level: 75
+    experience: 15500
   10:
-    level: 38
-    experience: 28800
+    level: 90
+    experience: 24500
 
 feather_falling:
   use: experience
   max-level: 4
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
-  3:
-    level: 7
-    experience: 310
-  4:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
+  4:
+    level: 20
+    experience: 600
 
 fire_aspect:
   use: experience
   max-level: 3
   1:
-    level: 4
-    experience: 100
-  2:
     level: 8
-    experience: 400
+    experience: 128
+  2:
+    level: 15
+    experience: 345
   3:
-    level: 18
-    experience: 3890
+    level: 30
+    experience: 1500
 
 fire_protection:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
-  3:
-    level: 7
-    experience: 310
-  4:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
+  4:
+    level: 20
+    experience: 600
   5:
-    level: 18
-    experience: 3890
+    level: 40
+    experience: 3000
 
 flame:
   use: experience
   max-level: 1
   1:
-    level: 8
-    experience: 400
+    level: 10
+    experience: 180
 
 fortune:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 20
+    experience: 600
   4:
-    level: 25
-    experience: 7500
+    level: 40
+    experience: 3100
   5:
-    level: 45
-    experience: 36450
+    level: 80
+    experience: 18550
 
 frost_walker:
   use: experience
   max-level: 2
   1:
-    level: 4
-    experience: 100
+    level: 5
+    experience: 65
   2:
-    level: 8
-    experience: 400
+    level: 10
+    experience: 180
 
 impaling:
   use: experience
   max-level: 5
   1:
-    level: 1
-    experience: 25
-  2:
-    level: 2
-    experience: 50
-  3:
-    level: 3
-    experience: 75
-  4:
     level: 5
-    experience: 160
+    experience: 65
+  2:
+    level: 10
+    experience: 180
+  3:
+    level: 15
+    experience: 345
+  4:
+    level: 20
+    experience: 600
   5:
-    level: 7
-    experience: 310
+    level: 40
+    experience: 3000
 
 infinity:
   use: experience
   max-level: 1
   1:
-    level: 16
-    experience: 3070
+    level: 20
+    experience: 600
 
 knockback:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
+    level: 10
+    experience: 180
   3:
-    level: 12
-    experience: 1730
+    level: 15
+    experience: 345
   4:
-    level: 24
-    experience: 6910
+    level: 20
+    experience: 600
   5:
     level: 40
-    experience: 28800
+    experience: 3000
 
 looting:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 20
+    experience: 600
   4:
-    level: 30
-    experience: 12500
+    level: 40
+    experience: 3100
   5:
-    level: 45
-    experience: 36450
+    level: 80
+    experience: 18550
 
 loyalty:
   use: experience
   max-level: 3
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
+    level: 10
+    experience: 180
   3:
-    level: 7
-    experience: 310
+    level: 20
+    experience: 600
 
 luck_of_the_sea:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
   4:
-    level: 22
-    experience: 5810
+    level: 35
+    experience: 2000
   5:
-    level: 38
-    experience: 25990
+    level: 55
+    experience: 6700
 
 lure:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
+    level: 10
+    experience: 180
   3:
-    level: 7
-    experience: 310
+    level: 15
+    experience: 345
   4:
-    level: 18
-    experience: 3890
+    level: 35
+    experience: 2000
   5:
-    level: 32
-    experience: 18430
+    level: 55
+    experience: 6700
 
 mending:
   use: experience
   max-level: 1
   1:
-    level: 22
-    experience: 2890
+    level: 25
+    experience: 930
 
 multishot:
   use: experience
   max-level: 1
   1:
-    level: 8
-    experience: 600
+    level: 15
+    experience: 345
 
 piercing:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 3
+    experience: 33
   2:
-    level: 4
-    experience: 100
+    level: 5
+    experience: 65
   3:
-    level: 7
-    experience: 310
-  4:
     level: 10
-    experience: 620
+    experience: 180
+  4:
+    level: 15
+    experience: 345
   5:
-    level: 20
-    experience: 4800
+    level: 35
+    experience: 2000
 
 power:
   use: experience
   max-level: 10
   1:
-    level: 1
-    experience: 25
+    level: 3
+    experience: 33
   2:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   3:
-    level: 4
-    experience: 100
+    level: 10
+    experience: 180
   4:
-    level: 6
-    experience: 220
-  5:
-    level: 8
-    experience: 400
-  6:
-    level: 12
-    experience: 800
-  7:
     level: 15
-    experience: 1730
-  8:
-    level: 20
-    experience: 3700
-  9:
+    experience: 345
+  5:
     level: 25
-    experience: 7500
+    experience: 1000
+  6:
+    level: 35
+    experience: 2000
+  7:
+    level: 45
+    experience: 4000
+  8:
+    level: 55
+    experience: 7000
+  9:
+    level: 65
+    experience: 10900
   10:
-    level: 30
+    level: 75
     experience: 15500
 
 projectile_protection:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
-  3:
-    level: 7
-    experience: 310
-  4:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
+  4:
+    level: 20
+    experience: 600
   5:
-    level: 18
-    experience: 3890
+    level: 40
+    experience: 3000
 
 protection:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 150
+    level: 10
+    experience: 180
   3:
-    level: 9
-    experience: 450
+    level: 15
+    experience: 345
   4:
-    level: 12
-    experience: 1050
+    level: 25
+    experience: 1000
   5:
-    level: 24
-    experience: 10240
+    level: 50
+    experience: 5400
 
 punch:
   use: experience
   max-level: 3
   1:
-    level: 4
-    experience: 100
+    level: 5
+    experience: 65
   2:
-    level: 8
-    experience: 400
+    level: 10
+    experience: 180
   3:
     level: 20
-    experience: 4800
+    experience: 600
 
 quick_charge:
   use: experience
   max-level: 4
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
   4:
-    level: 24
-    experience: 6910
+    level: 30
+    experience: 1500
 
 respiration:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
   4:
-    level: 22
-    experience: 5810
+    level: 30
+    experience: 1500
   5:
-    level: 32
-    experience: 15990
+    level: 40
+    experience: 3110
 
 riptide:
   use: experience
   max-level: 3
   1:
-    level: 4
-    experience: 100
+    level: 5
+    experience: 65
   2:
-    level: 8
-    experience: 400
+    level: 10
+    experience: 180
   3:
-    level: 12
-    experience: 1730
+    level: 20
+    experience: 600
 
 sharpness:
   use: experience
   max-level: 10
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
+    level: 10
+    experience: 180
   3:
-    level: 6
-    experience: 200
+    level: 15
+    experience: 345
   4:
-    level: 9
-    experience: 400
+    level: 25
+    experience: 1000
   5:
-    level: 12
-    experience: 800
+    level: 35
+    experience: 2000
   6:
-    level: 18
-    experience: 1600
-  7:
-    level: 24
-    experience: 3200
-  8:
-    level: 30
-    experience: 6000
-  9:
-    level: 36
-    experience: 12000
-  10:
     level: 45
-    experience: 24000
+    experience: 4000
+  7:
+    level: 55
+    experience: 7000
+  8:
+    level: 65
+    experience: 10900
+  9:
+    level: 75
+    experience: 15500
+  10:
+    level: 90
+    experience: 24500
 
 silk_touch:
   use: experience
   max-level: 1
   1:
-    level: 12
-    experience: 1730
+    level: 15
+    experience: 345
 
 smite:
   use: experience
   max-level: 10
   1:
-    level: 1
-    experience: 25
-  2:
-    level: 2
-    experience: 50
-  3:
     level: 3
-    experience: 75
-  4:
+    experience: 33
+  2:
     level: 5
-    experience: 160
+    experience: 65
+  3:
+    level: 10
+    experience: 180
+  4:
+    level: 15
+    experience: 345
   5:
-    level: 7
-    experience: 310
+    level: 25
+    experience: 1000
   6:
-    level: 9
-    experience: 510
+    level: 35
+    experience: 2000
   7:
-    level: 11
-    experience: 1450
+    level: 45
+    experience: 4000
   8:
-    level: 14
-    experience: 2350
+    level: 55
+    experience: 7000
   9:
-    level: 18
-    experience: 3890
+    level: 65
+    experience: 10900
   10:
-    level: 23
-    experience: 6350
+    level: 75
+    experience: 15500
 
 soul_speed:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
   4:
-    level: 22
-    experience: 5810
+    level: 25
+    experience: 1000
   5:
-    level: 38
-    experience: 25990
+    level: 35
+    experience: 2000
 
 sweeping_edge:
   use: experience
   max-level: 5
   1:
-    level: 2
-    experience: 50
+    level: 5
+    experience: 65
   2:
-    level: 4
-    experience: 100
+    level: 10
+    experience: 180
   3:
-    level: 7
-    experience: 310
+    level: 15
+    experience: 345
   4:
-    level: 18
-    experience: 3890
+    level: 25
+    experience: 1000
   5:
-    level: 32
-    experience: 18430
+    level: 35
+    experience: 2000
 
 swift_sneak:
   use: experience
   max-level: 5
   1:
-    level: 3
-    experience: 75
+    level: 5
+    experience: 65
   2:
-    level: 6
-    experience: 220
-  3:
     level: 10
-    experience: 620
+    experience: 180
+  3:
+    level: 15
+    experience: 345
   4:
-    level: 22
-    experience: 5810
+    level: 25
+    experience: 1000
   5:
-    level: 38
-    experience: 25990
+    level: 35
+    experience: 2000
 
 thorns:
   use: experience
   max-level: 5
   1:
-    level: 4
-    experience: 100
+    level: 5
+    experience: 65
   2:
-    level: 8
-    experience: 400
+    level: 10
+    experience: 180
   3:
     level: 15
-    experience: 2700
+    experience: 345
   4:
-    level: 30
-    experience: 16200
+    level: 25
+    experience: 1000
   5:
-    level: 40
-    experience: 35000
+    level: 35
+    experience: 2000
 
 unbreaking:
   use: experience
   max-level: 10
   1:
     level: 2
-    experience: 50
+    experience: 20
   2:
     level: 4
-    experience: 100
+    experience: 48
   3:
     level: 8
-    experience: 400
+    experience: 128
   4:
-    level: 15
-    experience: 2700
-  5:
     level: 25
-    experience: 4400
+    experience: 1000
+  5:
+    level: 35
+    experience: 2000
   6:
-    level: 40
-    experience: 7200
+    level: 45
+    experience: 4000
   7:
-    level: 60
-    experience: 14400
+    level: 55
+    experience: 7000
   8:
-    level: 80
-    experience: 19200
+    level: 65
+    experience: 10900
   9:
-    level: 90
-    experience: 28800
+    level: 75
+    experience: 15500
   10:
-    level: 100
-    experience: 51200
+    level: 90
+    experience: 24500
 
 wind_burst:
   use: experience
   max-level: 3
   1:
-    level: 4
-    experience: 100
+    level: 5
+    experience: 65
   2:
-    level: 8
-    experience: 400
+    level: 10
+    experience: 180
   3:
-    level: 12
-    experience: 1730
+    level: 15
+    experience: 345
 
 lunge:
   use: experience
   max-level: 5
   1:
     level: 4
-    experience: 100
+    experience: 48
   2:
     level: 8
-    experience: 400
+    experience: 128
   3:
     level: 12
-    experience: 1730
+    experience: 240
   4:
     level: 18
-    experience: 3430
+    experience: 483
   5:
     level: 24
-    experience: 5630
+    experience: 858
+
+# Level to XP table
+# lvl 1: 9
+# lvl 2: 20 (9 + 11)
+# lvl 3: 33 (20 + 13)
+# lvl 4: 48 (33 + 15)
+# lvl 5: 65 (48 + 17)
+# lvl 6: 84 (65 + 19)
+# lvl 7: 105 (84 + 21)
+# lvl 8: 128 (105 + 23)
+# lvl 9: 153 (128 + 25)
+# lvl 10: 180 (153 + 27)
+# lvl 11: 209 (180 + 29)
+# lvl 12: 240 (209 + 31)
+# lvl 13: 273 (240 + 33)
+# lvl 14: 308 (273 + 35)
+# lvl 15: 345 (308 + 37)
+# lvl 16: 384 (345 + 39)
+# lvl 17: 431 (384 + 47)
+# lvl 18: 483 (431 + 52)
+# lvl 19: 538 (483 + 55)
+# lvl 20: 596 (538 + 58)
+# lvl 21: 657 (596 + 61)
+# lvl 22: 721 (657 + 64)
+# lvl 23: 788 (721 + 67)
+# lvl 24: 858 (788 + 70)
+# lvl 25: 931 (858 + 73)
+# lvl 26: 1007 (931 + 76)
+# lvl 27: 1086 (1007 + 79)
+# lvl 28: 1168 (1086 + 82)
+# lvl 29: 1253 (1168 + 85)
+# lvl 30: 1341 (1253 + 88)
+# lvl 31: 1432 (1341 + 91)
+# lvl 32: 1562 (1432 + 130)
+# lvl 33: 1701 (1562 + 139)
+# lvl 34: 1849 (1701 + 148)
+# lvl 35: 2006 (1849 + 157)
+# lvl 36: 2172 (2006 + 166)
+# lvl 37: 2347 (2172 + 175)
+# lvl 38: 2531 (2347 + 184)
+# lvl 39: 2724 (2531 + 193)
+# lvl 40: 2926 (2724 + 202)
+# lvl 41: 3137 (2926 + 211)
+# lvl 42: 3357 (3137 + 220)
+# lvl 43: 3586 (3357 + 229)
+# lvl 44: 3824 (3586 + 238)
+# lvl 45: 4071 (3824 + 247)
+# lvl 46: 4327 (4071 + 256)
+# lvl 47: 4592 (4327 + 265)
+# lvl 48: 4866 (4592 + 274)
+# lvl 49: 5149 (4866 + 283)
+# lvl 50: 5441 (5149 + 292)
+# lvl 51: 5742 (5441 + 301)
+# lvl 52: 6052 (5742 + 311)
+# lvl 53: 6371 (6052 + 319)
+# lvl 54: 6699 (6371 + 328)
+# lvl 55: 7036 (6699 + 337)
+# lvl 56: 7382 (7036 + 346)
+# lvl 57: 7737 (7382 + 355)
+# lvl 58: 8101 (7737 + 364)
+# lvl 59: 8474 (8101 + 373)
+# lvl 60: 8856 (8474 + 382)
+# lvl 61: 9247 (8856 + 391)
+# lvl 62: 9647 (9247 + 400)
+# lvl 63: 10056 (9647 + 409)
+# lvl 64: 10474 (10056 + 418)
+# lvl 65: 10901 (10474 + 427)
+# lvl 66: 11337 (10901 + 436)
+# lvl 67: 11782 (11337 + 445)
+# lvl 68: 12236 (11782 + 454)
+# lvl 69: 12699 (12236 + 463)
+# lvl 70: 13171 (12699 + 472)
+# lvl 71: 13652 (13171 + 481)
+# lvl 72: 14142 (13652 + 490)
+# lvl 73: 14641 (14142 + 499)
+# lvl 74: 15149 (14641 + 508)
+# lvl 75: 15666 (15149 + 517)
+# lvl 76: 16192 (15666 + 526)
+# lvl 77: 16727 (16192 + 535)
+# lvl 78: 17271 (16727 + 544)
+# lvl 79: 17824 (17271 + 553)
+# lvl 80: 18386 (17824 + 562)
+# lvl 81: 18957 (18386 + 571)
+# lvl 82: 19537 (18957 + 580)
+# lvl 83: 20126 (19537 + 589)
+# lvl 84: 20724 (20126 + 598)
+# lvl 85: 21331 (20724 + 607)
+# lvl 86: 21947 (21331 + 616)
+# lvl 87: 22572 (21947 + 625)
+# lvl 88: 23206 (22572 + 634)
+# lvl 89: 23849 (23206 + 643)
+# lvl 90: 24501 (23849 + 652)
+# lvl 91: 25162 (24501 + 661)
+# lvl 92: 25832 (25162 + 670)
+# lvl 93: 26511 (25832 + 679)
+# lvl 94: 27199 (26511 + 688)
+# lvl 95: 27896 (27199 + 697)
+# lvl 96: 28602 (27896 + 706)
+# lvl 97: 29317 (28602 + 715)
+# lvl 98: 30041 (29317 + 724)
+# lvl 99: 30774 (30041 + 733)
+# lvl 100: 31516 (30774 + 742)
+# lvl 101: 32267 (31516 + 751)
+# lvl 102: 33027 (32267 + 760)
+# lvl 103: 33796 (33027 + 769)
+# lvl 104: 34574 (33796 + 778)
+# lvl 105: 35361 (34574 + 787)
+# lvl 106: 36157 (35361 + 796)
+# lvl 107: 36962 (36157 + 805)
+# lvl 108: 37776 (36962 + 814)
+# lvl 109: 38599 (37776 + 823)
+# lvl 110: 39431 (38599 + 832)
+# lvl 111: 40272 (39431 + 841)
+# lvl 112: 41122 (40272 + 850)
+# lvl 113: 41981 (41122 + 859)
+# lvl 114: 42849 (41981 + 868)
+# lvl 115: 43726 (42849 + 877)
+# lvl 116: 44612 (43726 + 886)
+# lvl 117: 45507 (44612 + 895)
+# lvl 118: 46411 (45507 + 904)
+# lvl 119: 47324 (46411 + 913)
+# lvl 120: 48246 (47324 + 922)
+# lvl 121: 49177 (48246 + 931)
+# lvl 122: 50117 (49177 + 940)
+# lvl 123: 51066 (50117 + 949)
+# lvl 124: 52024 (51066 + 958)
+# lvl 125: 52991 (52024 + 967)
+# lvl 126: 53967 (52991 + 976)
+# lvl 127: 54952 (53967 + 985)
+# lvl 128: 55946 (54952 + 994)
+# lvl 129: 56949 (55946 + 1003)
+# lvl 130: 57961 (56949 + 1012)
+# lvl 131: 58982 (57961 + 1021)
+# lvl 132: 60012 (58982 + 1030)
+# lvl 133: 61051 (60012 + 1031)
+# lvl 134: 62099 (61051 + 1048)
+# lvl 135: 63156 (62099 + 1057)
+# lvl 136: 64222 (63156 + 1066)
+# lvl 137: 65297 (64222 + 1075)
+# lvl 138: 66381 (65297 + 1084)
+# lvl 139: 67474 (66381 + 1093)
+# lvl 140: 68576 (67474 + 1102)
+# lvl 141: 69687 (68576 + 1111)
+# lvl 142: 70807 (69687 + 1120)
+# lvl 143: 71936 (70807 + 1129)
+# lvl 144: 73074 (71936 + 1138)
+# lvl 145: 74221 (73074 + 1147)
+# lvl 146: 75377 (74221 + 1156)
+# lvl 147: 76542 (75377 + 1165)
+# lvl 148: 77716 (76542 + 1174)
+# lvl 149: 78899 (77716 + 1183)
+# lvl 150: 80091 (78899 + 1192)
+# lvl 151: 81292 (80091 + 1201)
+# lvl 152: 82502 (81292 + 1210)
+# lvl 153: 83721 (82502 + 1219)
+# lvl 154: 84949 (83721 + 1228)
+# lvl 155: 86186 (84949 + 1237)
+# lvl 156: 87432 (86186 + 1246)
+# lvl 157: 88687 (87432 + 1255)
+# lvl 158: 89951 (88687 + 1264)
+# lvl 159: 91224 (89951 + 1273)
+# lvl 160: 92506 (91224 + 1282)
+# lvl 161: 93797 (92506 + 1291)
+# lvl 162: 95097 (93797 + 1300)
+# lvl 163: 96406 (95097 + 1309)
+# lvl 164: 97724 (96406 + 1318)
+# lvl 165: 99051 (97724 + 1327)
+# lvl 166: 100387 (99051 + 1336)
+# lvl 167: 101732 (100387 + 1345)
+# lvl 168: 103086 (101732 + 1354)
+# lvl 169: 104449 (103086 + 1363)
+# lvl 170: 105821 (104449 + 1372)
+# lvl 171: 107202 (105821 + 1381)
+# lvl 172: 108592 (107202 + 1390)
+# lvl 173: 109991 (108592 + 1399)
+# lvl 174: 111399 (109991 + 1408)
+# lvl 175: 112816 (111399 + 1417)
+# lvl 176: 114242 (112816 + 1426)
+# lvl 177: 115677 (114242 + 1435)
+# lvl 178: 117121 (115677 + 1444)
+# lvl 179: 118574 (117121 + 1453)
+# lvl 180: 120036 (118574 + 1462)
+# lvl 181: 121507 (120036 + 1471)
+# lvl 182: 122987 (121507 + 1480)
+# lvl 183: 124476 (122987 + 1489)
+# lvl 184: 125974 (124476 + 1498)
+# lvl 185: 127481 (125974 + 1507)
+# lvl 186: 128997 (127481 + 1516)
+# lvl 187: 130522 (128997 + 1525)
+# lvl 188: 132056 (130522 + 1534)
+# lvl 189: 133600 (132056 + 1544)
+# lvl 190: 135153 (133600 + 1553)
+# lvl 191: 136715 (135153 + 1562)
+# lvl 192: 138286 (136715 + 1571)
+# lvl 193: 139866 (138286 + 1580)
+# lvl 194: 141455 (139866 + 1589)
+# lvl 195: 143053 (141455 + 1598)
+# lvl 196: 144660 (143053 + 1607)
+# lvl 197: 146276 (144660 + 1616)
+# lvl 198: 147901 (146276 + 1625)
+# lvl 199: 149535 (147901 + 1634)
+# lvl 200: 151178 (149535 + 1643)
