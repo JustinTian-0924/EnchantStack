@@ -1,5 +1,5 @@
 name: EnchantStack
-version: 0.5.1
+version: 0.5.2
 main: basementhost.randomchad.EnchantStackPlugin
 api-version: '26.1.2'
 description: Allows configurable high-level enchantment stacking through anvils and XP bottles

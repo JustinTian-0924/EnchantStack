@@ -5,6 +5,7 @@ import basementhost.randomchad.command.XpBottleCommand;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.config.SettingsLoader;
 import basementhost.randomchad.listener.AnvilExperiencePaymentListener;
+import basementhost.randomchad.listener.AuraSkillsEnchantingXpListener;
 import basementhost.randomchad.listener.XpBottleListener;
 import basementhost.randomchad.language.LanguageManager;
 import basementhost.randomchad.listener.AnvilListener;
@@ -53,6 +54,7 @@ public final class EnchantStackPlugin extends JavaPlugin {
                 this
         );
 
+        getServer().getPluginManager().registerEvents(new AuraSkillsEnchantingXpListener(this), this);
         getServer().getPluginManager().registerEvents(new AnvilExperiencePaymentListener(this), this);
         getServer().getPluginManager().registerEvents(new XpBottleListener(this, xpBottleService), this);
 

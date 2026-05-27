@@ -55,7 +55,7 @@ display:
   # mode: chat, actionbar, or both
   message:
     enabled: true
-    threshold: 10
+    threshold: 40
     mode: chat
     cooldown-millis: 1500
 
@@ -129,3 +129,31 @@ integrations:
 
       minimum-level-cost: 1
       minimum-raw-experience-cost: 1
+
+    # Adds AuraSkills Enchanting XP when a player successfully takes an EnchantStack anvil result.
+    # This compensates for high-level/custom EnchantStack combinations that AuraSkills' vanilla anvil source may not detect.
+    enchanting-xp:
+      enabled: true
+
+      # false = use AuraSkills addSkillXp, which respects AuraSkills XP multipliers.
+      # true = use addSkillXpRaw, which ignores AuraSkills XP multipliers.
+      use-raw-api: false
+
+      # Avoid double XP for normal vanilla anvil operations AuraSkills already detects.
+      # Set to 1 if you want EnchantStack to grant AuraSkills XP for every anvil operation it controls.
+      minimum-repair-cost: 5
+
+      # level-cost matches AuraSkills' anvil source behavior most closely because AuraSkills' anvil source multiplier is {repair_cost}.
+      # Other options: raw-experience-cost, fixed
+      amount-mode: level-cost
+
+      # Final AuraSkills XP = base + selected amount * multiplier.
+      base: 0.0
+      multiplier: 1.0
+
+      # 0 = no minimum. -1 = no maximum.
+      minimum: 0.0
+      maximum: -1.0
+
+      # Requires debug.enabled: true to print per-operation grant logs.
+      debug: false
