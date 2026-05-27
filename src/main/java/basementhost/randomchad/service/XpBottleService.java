@@ -81,10 +81,20 @@ public final class XpBottleService {
         return material;
     }
 
-    public int calculateStoredExperience(int requestedExperience) {
-        int safe = Math.max(0, requestedExperience);
-        return Math.max(0, (int) Math.floor(safe * (1.0D - experienceLossRate())));
-    }
+	public int calculateStoredExperience(int requestedExperience) {
+		return Math.max(0, requestedExperience);
+	}
+
+	public int calculateRequiredExperience(int storedExperience) {
+		int safe = Math.max(0, storedExperience);
+		double required = safe * (1.0D + experienceLossRate());
+
+		if (required >= Integer.MAX_VALUE) {
+			return Integer.MAX_VALUE;
+		}
+
+		return Math.max(0, (int) Math.ceil(required));
+	}
 
     public double calculatePrice(int requestedExperience, int bottles) {
         return Math.max(0.0D, pricePerExperience() * Math.max(0, requestedExperience) * Math.max(0, bottles));

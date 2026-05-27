@@ -80,14 +80,16 @@ public final class XpBottleCommand implements CommandExecutor {
             return true;
         }
 
-        long totalRequestedLong = (long) requestedExperience * bottles;
-        if (totalRequestedLong > Integer.MAX_VALUE) {
-            player.sendMessage(plugin.language().component("xpbottle.command.too-large"));
-            return true;
-        }
+		int storedExperience = xpBottleService.calculateStoredExperience(requestedExperience);
+		int requiredExperiencePerBottle = xpBottleService.calculateRequiredExperience(storedExperience);
 
-        int totalRequestedExperience = (int) totalRequestedLong;
-        int storedExperience = xpBottleService.calculateStoredExperience(requestedExperience);
+		long totalRequestedLong = (long) requiredExperiencePerBottle * bottles;
+		if (totalRequestedLong > Integer.MAX_VALUE) {
+			player.sendMessage(plugin.language().component("xpbottle.command.too-large"));
+			return true;
+		}
+
+		int totalRequestedExperience = (int) totalRequestedLong;
         if (storedExperience <= 0) {
             player.sendMessage(plugin.language().component("xpbottle.command.stored-zero"));
             return true;
@@ -145,15 +147,16 @@ public final class XpBottleCommand implements CommandExecutor {
         xpBottleService.giveOrDrop(player, xpBottleService.createBottleItem(storedExperience, bottles));
 
         String formattedPrice = xpBottleService.economyService().format(price);
-        player.sendMessage(plugin.language().component("xpbottle.command.success", Map.of(
-                "requested-xp", Integer.toString(requestedExperience),
-                "stored-xp", Integer.toString(storedExperience),
-                "total-requested-xp", Integer.toString(totalRequestedExperience),
-                "total-stored-xp", Integer.toString(storedExperience * bottles),
-                "bottles", Integer.toString(bottles),
-                "money", formattedPrice,
-                "loss-rate", String.format(java.util.Locale.ROOT, "%.2f", xpBottleService.experienceLossRate() * 100.0D)
-        )));
+		player.sendMessage(plugin.language().component("xpbottle.command.success", Map.of(
+				"requested-xp", Integer.toString(requestedExperience),
+				"stored-xp", Integer.toString(storedExperience),
+				"required-xp", Integer.toString(requiredExperiencePerBottle),
+				"total-requested-xp", Integer.toString(totalRequestedExperience),
+				"total-stored-xp", Integer.toString(storedExperience * bottles),
+				"bottles", Integer.toString(bottles),
+				"money", formattedPrice,
+				"loss-rate", String.format(java.util.Locale.ROOT, "%.2f", xpBottleService.experienceLossRate() * 100.0D)
+		)));
 
         return true;
     }
