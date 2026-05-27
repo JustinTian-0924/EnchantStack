@@ -1,0 +1,47 @@
+# Custom Mending effect.
+# enabled: false means vanilla Minecraft mending behavior is used.
+# enabled: true means EnchantStack replaces vanilla mending with a custom XP-to-durability system.
+#
+# Why this system exists:
+#   Directly changing PlayerItemMendEvent repair amount can make low-level Mending consume XP without repairing anything.
+#   This version cancels vanilla mending, then handles PlayerExpChangeEvent manually.
+#
+# Meaning:
+#   levels.<level> = how much collected XP is required to repair 1 durability point.
+#
+# Vanilla Mending is roughly 1 XP -> 2 durability, equal to 0.5 XP per 1 durability.
+# This default config weakens Mending heavily at low levels, then scales higher custom levels.
+enabled: false
+
+# true is recommended.
+# This prevents vanilla Mending from consuming the XP orb before EnchantStack can apply the custom formula.
+cancel-vanilla-mending: true
+
+# true is recommended.
+# Example: Mending 1 requires 5 XP per 1 durability.
+# If the player picks up a 1 XP orb, the item stores 1/5 progress instead of wasting the XP.
+# After collecting 5 XP total, it repairs 1 durability.
+store-partial-progress: true
+
+# Which damaged Mending item should be repaired first when several are eligible?
+# Options:
+#   most-damaged-first
+#   inventory-order   # main hand -> offhand -> armor
+#   vanilla-random
+target-selection: most-damaged-first
+
+levels:
+  1: 5
+  2: 4
+  3: 3
+  4: 2
+  5: 1
+
+# Used when the item has a Mending level not explicitly listed above.
+# Default: level 6 => 5/6, level 7 => 5/7, etc.
+fallback-formula:
+  numerator: 5.0
+  level-offset: 0.0
+
+# Safety minimum so extremely high levels cannot become divide-by-zero or infinite repair.
+minimum-required-experience: 0.0001

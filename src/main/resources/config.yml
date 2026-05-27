@@ -157,3 +157,11 @@ integrations:
 
       # Requires debug.enabled: true to print per-operation grant logs.
       debug: false
+
+# Custom vanilla enchantment effects are stored separately in:
+# plugins/EnchantStack/customenchanteffect/
+# Currently supported framework files:
+# - mending.yml
+# - sharpness.yml
+# - protection.yml
+# Each file has its own enabled toggle. Disabled means vanilla behavior is used.

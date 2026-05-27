@@ -1,0 +1,36 @@
+# Custom Protection effect.
+# enabled: false means vanilla Minecraft protection behavior is used.
+# enabled: true means EnchantStack adjusts the damage so the final protection reduction follows this file.
+enabled: false
+
+# Normal reduction before the cap.
+# 0.04 = 4% per total Protection level.
+percent-per-level: 0.04
+
+# Vanilla-style cap area.
+# With 4% per level, level 20 reaches 80%.
+vanilla-cap-levels: 20
+vanilla-cap-percent: 0.80
+
+# Absolute safety cap for final damage reduction.
+# Recommended below 1.0 so damage cannot become completely zero forever.
+max-percent: 0.95
+
+beyond-cap:
+  enabled: true
+
+  # Modes:
+  # level-over-level-plus-constant:
+  #   reduction = totalProtectionLevel / (totalProtectionLevel + denominator-extra)
+  #   21 => 21 / 26 = 80.77%
+  #   22 => 22 / 27 = 81.48%
+  #   23 => 23 / 28 = 82.14%
+  mode: level-over-level-plus-constant
+  denominator-extra: 5.0
+
+# Damage causes that custom Protection should not modify.
+# Names must match Bukkit EntityDamageEvent.DamageCause enum names.
+ignored-damage-causes:
+  - VOID
+  - STARVATION
+  - SUICIDE

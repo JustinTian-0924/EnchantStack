@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'basementhost.randomchad.EnchantStack'
-version = '0.5.2'
+version = '0.6.0'
 
 repositories {
     mavenCentral()

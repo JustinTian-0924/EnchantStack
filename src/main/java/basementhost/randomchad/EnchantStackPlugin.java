@@ -2,6 +2,8 @@ package basementhost.randomchad;
 
 import basementhost.randomchad.command.EnchantStackCommand;
 import basementhost.randomchad.command.XpBottleCommand;
+import basementhost.randomchad.custom.CustomEnchantEffectListener;
+import basementhost.randomchad.custom.CustomEnchantEffectManager;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.config.SettingsLoader;
 import basementhost.randomchad.listener.AnvilExperiencePaymentListener;
@@ -29,6 +31,7 @@ public final class EnchantStackPlugin extends JavaPlugin {
     private AnvilCostCache anvilCostCache;
     private VaultEconomyService vaultEconomyService;
     private XpBottleService xpBottleService;
+    private CustomEnchantEffectManager customEnchantEffectManager;
     private NamespacedKey xpBottleExperienceKey;
     private EnchantStackSettings settings;
 
@@ -44,6 +47,8 @@ public final class EnchantStackPlugin extends JavaPlugin {
         this.anvilCostCache = new AnvilCostCache();
         this.vaultEconomyService = new VaultEconomyService(this);
         this.xpBottleService = new XpBottleService(this, vaultEconomyService);
+        this.customEnchantEffectManager = new CustomEnchantEffectManager(this);
+        this.customEnchantEffectManager.saveBundledDefaults();
         this.xpBottleExperienceKey = new NamespacedKey(this, "xp_bottle_experience");
         this.protocolLibAnvilClientBypassService = new ProtocolLibAnvilClientBypassService(this);
 
@@ -57,6 +62,7 @@ public final class EnchantStackPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new AuraSkillsEnchantingXpListener(this), this);
         getServer().getPluginManager().registerEvents(new AnvilExperiencePaymentListener(this), this);
         getServer().getPluginManager().registerEvents(new XpBottleListener(this, xpBottleService), this);
+        getServer().getPluginManager().registerEvents(new CustomEnchantEffectListener(this, customEnchantEffectManager), this);
 
         getServer().getPluginManager().registerEvents(protocolLibAnvilClientBypassService, this);
 
@@ -100,6 +106,9 @@ public final class EnchantStackPlugin extends JavaPlugin {
     public void reloadLocalSettings() {
         this.settings = settingsLoader.load();
         this.languageManager.reload(this.settings.language());
+        if (customEnchantEffectManager != null) {
+            this.customEnchantEffectManager.reload();
+        }
     }
 
     public EnchantStackSettings settings() {
@@ -120,5 +129,9 @@ public final class EnchantStackPlugin extends JavaPlugin {
 
     public XpBottleService xpBottleService() {
         return xpBottleService;
+    }
+
+    public CustomEnchantEffectManager customEnchantEffectManager() {
+        return customEnchantEffectManager;
     }
 }
