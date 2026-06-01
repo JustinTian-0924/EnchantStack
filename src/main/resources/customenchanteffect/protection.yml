@@ -1,10 +1,10 @@
-# Custom Protection effect.
-# enabled: false means vanilla Minecraft protection behavior is used.
-# enabled: true means EnchantStack adjusts the damage so the final protection reduction follows this file.
+# Custom Protection formula shared by Protection and the special protection enchantments.
+# enabled: false means generic Protection damage is not overridden.
+# Special protection files such as blast_protection.yml can still use this shared formula if they are enabled.
 enabled: false
 
 # Normal reduction before the cap.
-# 0.04 = 4% per total Protection level.
+# 0.04 = 4% per effective protection level.
 percent-per-level: 0.04
 
 # Vanilla-style cap area.
@@ -21,14 +21,14 @@ beyond-cap:
 
   # Modes:
   # level-over-level-plus-constant:
-  #   reduction = totalProtectionLevel / (totalProtectionLevel + denominator-extra)
+  #   reduction = effectiveLevel / (effectiveLevel + denominator-extra)
   #   21 => 21 / 26 = 80.77%
   #   22 => 22 / 27 = 81.48%
   #   23 => 23 / 28 = 82.14%
   mode: level-over-level-plus-constant
   denominator-extra: 5.0
 
-# Damage causes that custom Protection should not modify.
+# Damage causes that custom generic Protection should not modify.
 # Names must match Bukkit EntityDamageEvent.DamageCause enum names.
 ignored-damage-causes:
   - VOID

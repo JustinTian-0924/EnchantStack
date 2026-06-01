@@ -1,0 +1,13 @@
+# Custom Fire Protection effect.
+# This does not stack as a separate multiplier.
+# It adds weighted levels into the same shared protection formula from protection.yml.
+enabled: false
+
+use-shared-protection-formula: true
+level-weight: 2.0
+
+damage-causes:
+  - FIRE
+  - FIRE_TICK
+  - LAVA
+  - HOT_FLOOR

@@ -5,6 +5,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,7 +36,13 @@ public final class CustomEnchantEffectListener implements Listener {
 
     private final Enchantment mending;
     private final Enchantment sharpness;
+    private final Enchantment baneOfArthropods;
+    private final Enchantment smite;
     private final Enchantment protection;
+    private final Enchantment blastProtection;
+    private final Enchantment fireProtection;
+    private final Enchantment projectileProtection;
+    private final Enchantment featherFalling;
 
     public CustomEnchantEffectListener(EnchantStackPlugin plugin, CustomEnchantEffectManager manager) {
         this.plugin = plugin;
@@ -43,7 +50,13 @@ public final class CustomEnchantEffectListener implements Listener {
         this.customMendingProgressKey = new NamespacedKey(plugin, "custom_mending_progress");
         this.mending = getEnchantment("mending");
         this.sharpness = getEnchantment("sharpness");
+        this.baneOfArthropods = getEnchantment("bane_of_arthropods");
+        this.smite = getEnchantment("smite");
         this.protection = getEnchantment("protection");
+        this.blastProtection = getEnchantment("blast_protection");
+        this.fireProtection = getEnchantment("fire_protection");
+        this.projectileProtection = getEnchantment("projectile_protection");
+        this.featherFalling = getEnchantment("feather_falling");
     }
 
     /**
@@ -126,15 +139,74 @@ public final class CustomEnchantEffectListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onSharpnessDamage(EntityDamageByEntityEvent event) {
-        CustomEnchantEffectManager.SharpnessEffect config = manager.sharpness();
-        if (!config.enabled() || sharpness == null) {
+    public void onWeaponDamageBonus(EntityDamageByEntityEvent event) {
+        ItemStack weapon = getAttackerMainHand(event.getDamager());
+        if (weapon == null) {
             return;
         }
 
-        ItemStack weapon = getAttackerMainHand(event.getDamager());
-        int level = getEnchantLevel(weapon, sharpness);
+        applyDamageBonus(event, weapon, sharpness, manager.sharpness(), "sharpness");
+        applyDamageBonus(event, weapon, baneOfArthropods, manager.baneOfArthropods(), "bane_of_arthropods");
+        applyDamageBonus(event, weapon, smite, manager.smite(), "smite");
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onProtectionDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof LivingEntity livingEntity)) {
+            return;
+        }
+
+        CustomEnchantEffectManager.ProtectionEffect protectionConfig = manager.protection();
+        if (protectionConfig.ignores(event.getCause())) {
+            return;
+        }
+
+        ProtectionLevels levels = calculateEffectiveProtectionLevels(livingEntity, event.getCause(), protectionConfig);
+        if (!levels.shouldHandle()) {
+            return;
+        }
+
+        double vanillaReduction = protectionConfig.vanillaReduction(levels.vanillaEffectiveLevel());
+        double customReduction = protectionConfig.customReduction(levels.customEffectiveLevel());
+        double denominator = Math.max(0.0001D, 1.0D - vanillaReduction);
+        double multiplier = (1.0D - customReduction) / denominator;
+
+        double originalDamage = event.getDamage();
+        event.setDamage(Math.max(0.0D, originalDamage * multiplier));
+
+        if (plugin.settings() != null && plugin.settings().debugEnabled()) {
+            plugin.getLogger().info("[EnchantStack Debug] Custom protection family:"
+                    + " cause=" + event.getCause()
+                    + ", protectionLevel=" + levels.generalProtectionLevel()
+                    + ", specialWeightedLevel=" + String.format(Locale.ROOT, "%.4f", levels.specialWeightedLevel())
+                    + ", vanillaEffectiveLevel=" + String.format(Locale.ROOT, "%.4f", levels.vanillaEffectiveLevel())
+                    + ", customEffectiveLevel=" + String.format(Locale.ROOT, "%.4f", levels.customEffectiveLevel())
+                    + ", originalDamage=" + originalDamage
+                    + ", vanillaReduction=" + vanillaReduction
+                    + ", customReduction=" + customReduction
+                    + ", multiplier=" + multiplier
+                    + ", finalBaseDamage=" + event.getDamage());
+        }
+    }
+
+    private void applyDamageBonus(
+            EntityDamageByEntityEvent event,
+            ItemStack weapon,
+            Enchantment enchantment,
+            CustomEnchantEffectManager.DamageBonusEffect config,
+            String debugName
+    ) {
+        if (enchantment == null || !config.enabled()) {
+            return;
+        }
+
+        int level = getEnchantLevel(weapon, enchantment);
         if (level <= 0) {
+            return;
+        }
+
+        EntityType targetType = event.getEntityType();
+        if (!config.appliesTo(targetType)) {
             return;
         }
 
@@ -148,8 +220,9 @@ public final class CustomEnchantEffectListener implements Listener {
         event.setDamage(Math.max(0.0D, adjusted));
 
         if (plugin.settings() != null && plugin.settings().debugEnabled()) {
-            plugin.getLogger().info("[EnchantStack Debug] Custom sharpness:"
-                    + " level=" + level
+            plugin.getLogger().info("[EnchantStack Debug] Custom " + debugName + ":"
+                    + " target=" + targetType
+                    + ", level=" + level
                     + ", originalDamage=" + damage
                     + ", vanillaBonus=" + vanillaBonus
                     + ", customBonus=" + customBonus
@@ -157,43 +230,51 @@ public final class CustomEnchantEffectListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onProtectionDamage(EntityDamageEvent event) {
-        CustomEnchantEffectManager.ProtectionEffect config = manager.protection();
-        if (!config.enabled() || protection == null) {
-            return;
+    private ProtectionLevels calculateEffectiveProtectionLevels(
+            LivingEntity livingEntity,
+            EntityDamageEvent.DamageCause cause,
+            CustomEnchantEffectManager.ProtectionEffect protectionConfig
+    ) {
+        int generalLevel = protection == null ? 0 : getTotalEnchantLevel(livingEntity, protection);
+        double specialWeightedLevel = 0.0D;
+        boolean specialHandled = false;
+
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, blastProtection, manager.blastProtection());
+        specialHandled = specialHandled || manager.blastProtection().appliesTo(cause);
+
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, fireProtection, manager.fireProtection());
+        specialHandled = specialHandled || manager.fireProtection().appliesTo(cause);
+
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, projectileProtection, manager.projectileProtection());
+        specialHandled = specialHandled || manager.projectileProtection().appliesTo(cause);
+
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, featherFalling, manager.featherFalling());
+        specialHandled = specialHandled || manager.featherFalling().appliesTo(cause);
+
+        boolean generalHandled = protectionConfig.enabled() && generalLevel > 0;
+        double vanillaEffectiveLevel = generalLevel + specialWeightedLevel;
+        double customEffectiveLevel = (generalHandled || specialHandled) ? generalLevel + specialWeightedLevel : 0.0D;
+
+        return new ProtectionLevels(
+                generalLevel,
+                specialWeightedLevel,
+                vanillaEffectiveLevel,
+                customEffectiveLevel,
+                (generalHandled || specialHandled) && customEffectiveLevel > 0.0D
+        );
+    }
+
+    private double weightedSpecialLevel(
+            LivingEntity livingEntity,
+            EntityDamageEvent.DamageCause cause,
+            Enchantment enchantment,
+            CustomEnchantEffectManager.SpecialProtectionEffect config
+    ) {
+        if (enchantment == null || !config.appliesTo(cause)) {
+            return 0.0D;
         }
 
-        if (!(event.getEntity() instanceof LivingEntity livingEntity)) {
-            return;
-        }
-
-        if (config.ignores(event.getCause())) {
-            return;
-        }
-
-        int totalProtectionLevel = getTotalProtectionLevel(livingEntity);
-        if (totalProtectionLevel <= 0) {
-            return;
-        }
-
-        double vanillaReduction = config.vanillaReduction(totalProtectionLevel);
-        double customReduction = config.customReduction(totalProtectionLevel);
-        double denominator = Math.max(0.0001D, 1.0D - vanillaReduction);
-        double multiplier = (1.0D - customReduction) / denominator;
-
-        double originalDamage = event.getDamage();
-        event.setDamage(Math.max(0.0D, originalDamage * multiplier));
-
-        if (plugin.settings() != null && plugin.settings().debugEnabled()) {
-            plugin.getLogger().info("[EnchantStack Debug] Custom protection:"
-                    + " totalLevel=" + totalProtectionLevel
-                    + ", originalDamage=" + originalDamage
-                    + ", vanillaReduction=" + vanillaReduction
-                    + ", customReduction=" + customReduction
-                    + ", multiplier=" + multiplier
-                    + ", finalBaseDamage=" + event.getDamage());
-        }
+        return getTotalEnchantLevel(livingEntity, enchantment) * config.levelWeight();
     }
 
     private List<ItemStack> collectMendingCandidates(Player player, CustomEnchantEffectManager.MendingEffect config) {
@@ -351,12 +432,12 @@ public final class CustomEnchantEffectListener implements Listener {
         return null;
     }
 
-    private int getTotalProtectionLevel(LivingEntity entity) {
+    private int getTotalEnchantLevel(LivingEntity entity, Enchantment enchantment) {
         int total = 0;
         EntityEquipment equipment = entity.getEquipment();
         if (equipment != null) {
             for (ItemStack armor : equipment.getArmorContents()) {
-                total += getEnchantLevel(armor, protection);
+                total += getEnchantLevel(armor, enchantment);
             }
             return total;
         }
@@ -364,7 +445,7 @@ public final class CustomEnchantEffectListener implements Listener {
         if (entity instanceof Player player) {
             PlayerInventory inventory = player.getInventory();
             for (ItemStack armor : inventory.getArmorContents()) {
-                total += getEnchantLevel(armor, protection);
+                total += getEnchantLevel(armor, enchantment);
             }
         }
 
@@ -372,7 +453,7 @@ public final class CustomEnchantEffectListener implements Listener {
     }
 
     private int getEnchantLevel(ItemStack item, Enchantment enchantment) {
-        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+        if (enchantment == null || item == null || item.getType().isAir() || !item.hasItemMeta()) {
             return 0;
         }
 
@@ -391,5 +472,14 @@ public final class CustomEnchantEffectListener implements Listener {
     }
 
     private record MendingApplicationResult(double remainingExperience, int repairedDurability, boolean touched) {
+    }
+
+    private record ProtectionLevels(
+            int generalProtectionLevel,
+            double specialWeightedLevel,
+            double vanillaEffectiveLevel,
+            double customEffectiveLevel,
+            boolean shouldHandle
+    ) {
     }
 }

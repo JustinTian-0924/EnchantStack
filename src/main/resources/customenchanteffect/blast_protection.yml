@@ -1,0 +1,14 @@
+# Custom Blast Protection effect.
+# This does not stack as a separate multiplier.
+# It adds weighted levels into the same shared protection formula from protection.yml.
+enabled: false
+
+use-shared-protection-formula: true
+
+# Vanilla-like special protection weight: 1 Blast Protection level counts as 2 effective protection levels.
+# Example: Protection 12 + Blast Protection 4 => 12 + 4*2 = 20 => 80% explosion reduction.
+level-weight: 2.0
+
+damage-causes:
+  - BLOCK_EXPLOSION
+  - ENTITY_EXPLOSION

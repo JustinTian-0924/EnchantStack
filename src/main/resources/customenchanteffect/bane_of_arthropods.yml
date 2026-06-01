@@ -1,0 +1,30 @@
+# Custom Bane of Arthropods effect.
+# Same formula system as sharpness.yml, but only applies to target-entity-types below.
+enabled: false
+
+subtract-vanilla-bonus: true
+
+formula:
+  # Modes:
+  # linear:    custom bonus = base-damage + ((level - 1) * damage-per-level-after-first)
+  # per-level: custom bonus = level * damage-per-level
+  mode: per-level
+  base-damage: 2.5
+  damage-per-level-after-first: 2.5
+  damage-per-level: 2.5
+
+# Vanilla Bane of Arthropods damage is 2.5 per level.
+vanilla-formula:
+  mode: per-level
+  damage-per-level: 2.5
+
+# Optional exact per-level override.
+per-level-damage: {}
+
+# Names must match Bukkit EntityType enum names.
+target-entity-types:
+  - SPIDER
+  - CAVE_SPIDER
+  - BEE
+  - SILVERFISH
+  - ENDERMITE
