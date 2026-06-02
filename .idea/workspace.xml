@@ -9,8 +9,6 @@
       <change beforePath="$PROJECT_DIR$/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/basementhost/randomchad/custom/CustomEnchantEffectListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/basementhost/randomchad/custom/CustomEnchantEffectListener.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/basementhost/randomchad/custom/CustomEnchantEffectManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/basementhost/randomchad/custom/CustomEnchantEffectManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/customenchanteffect/protection.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/customenchanteffect/protection.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/customenchanteffect/sharpness.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/customenchanteffect/sharpness.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/plugin.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/plugin.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

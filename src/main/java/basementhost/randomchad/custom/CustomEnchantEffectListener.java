@@ -5,15 +5,19 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerItemMendEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
@@ -21,12 +25,14 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class CustomEnchantEffectListener implements Listener {
 
@@ -38,11 +44,16 @@ public final class CustomEnchantEffectListener implements Listener {
     private final Enchantment sharpness;
     private final Enchantment baneOfArthropods;
     private final Enchantment smite;
+    private final Enchantment power;
+    private final Enchantment unbreaking;
+    private final Enchantment thorns;
     private final Enchantment protection;
     private final Enchantment blastProtection;
     private final Enchantment fireProtection;
     private final Enchantment projectileProtection;
     private final Enchantment featherFalling;
+
+    private boolean applyingCustomThorns;
 
     public CustomEnchantEffectListener(EnchantStackPlugin plugin, CustomEnchantEffectManager manager) {
         this.plugin = plugin;
@@ -52,6 +63,9 @@ public final class CustomEnchantEffectListener implements Listener {
         this.sharpness = getEnchantment("sharpness");
         this.baneOfArthropods = getEnchantment("bane_of_arthropods");
         this.smite = getEnchantment("smite");
+        this.power = getEnchantment("power");
+        this.unbreaking = getEnchantment("unbreaking");
+        this.thorns = getEnchantment("thorns");
         this.protection = getEnchantment("protection");
         this.blastProtection = getEnchantment("blast_protection");
         this.fireProtection = getEnchantment("fire_protection");
@@ -148,6 +162,163 @@ public final class CustomEnchantEffectListener implements Listener {
         applyDamageBonus(event, weapon, sharpness, manager.sharpness(), "sharpness");
         applyDamageBonus(event, weapon, baneOfArthropods, manager.baneOfArthropods(), "bane_of_arthropods");
         applyDamageBonus(event, weapon, smite, manager.smite(), "smite");
+    }
+
+
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onCustomPowerBowShoot(EntityShootBowEvent event) {
+        CustomEnchantEffectManager.DamageBonusEffect config = manager.power();
+        if (power == null || !config.enabled()) {
+            return;
+        }
+
+        ItemStack bow = event.getBow();
+        if (bow == null) {
+            return;
+        }
+
+        int level = getEnchantLevel(bow, power);
+        if (level <= 0) {
+            return;
+        }
+
+        if (!(event.getProjectile() instanceof AbstractArrow arrow)) {
+            return;
+        }
+
+        double vanillaBonus = config.vanillaBonus(level);
+        double customBonus = config.customBonus(level);
+        double oldDamage = arrow.getDamage();
+        double adjusted = config.subtractVanillaBonus()
+                ? oldDamage - vanillaBonus + customBonus
+                : oldDamage + customBonus;
+        arrow.setDamage(Math.max(0.0D, adjusted));
+
+        if (plugin.settings() != null && plugin.settings().debugEnabled()) {
+            plugin.getLogger().info("[EnchantStack Debug] Custom power:"
+                    + " level=" + level
+                    + ", originalArrowDamage=" + oldDamage
+                    + ", vanillaBonus=" + vanillaBonus
+                    + ", customBonus=" + customBonus
+                    + ", finalArrowDamage=" + arrow.getDamage());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCustomUnbreaking(PlayerItemDamageEvent event) {
+        CustomEnchantEffectManager.UnbreakingEffect config = manager.unbreaking();
+        if (unbreaking == null || !config.enabled()) {
+            return;
+        }
+
+        ItemStack item = event.getItem();
+        int level = getEnchantLevel(item, unbreaking);
+        if (level <= 0) {
+            return;
+        }
+
+        boolean armorItem = isArmor(item);
+        if (armorItem && !config.applyToArmor()) {
+            return;
+        }
+        if (!armorItem && !config.applyToTools()) {
+            return;
+        }
+
+        int originalDamage = Math.max(0, event.getDamage());
+        if (originalDamage <= 0) {
+            return;
+        }
+
+        double damageChance = config.damageChance(level, armorItem);
+        int customDamage = rollCustomDurabilityDamage(originalDamage, damageChance, config.rollPerDamagePoint());
+
+        if (customDamage <= 0) {
+            event.setCancelled(true);
+        } else {
+            event.setDamage(customDamage);
+        }
+
+        if (plugin.settings() != null && plugin.settings().debugEnabled()) {
+            plugin.getLogger().info("[EnchantStack Debug] Custom unbreaking:"
+                    + " item=" + item.getType()
+                    + ", armor=" + armorItem
+                    + ", level=" + level
+                    + ", originalDamage=" + originalDamage
+                    + ", damageChance=" + String.format(Locale.ROOT, "%.4f", damageChance)
+                    + ", finalDamage=" + customDamage
+                    + ", cancelled=" + event.isCancelled());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
+    public void onVanillaThornsDamage(EntityDamageByEntityEvent event) {
+        CustomEnchantEffectManager.ThornsEffect config = manager.thorns();
+        if (!config.enabled() || !config.cancelVanillaThorns()) {
+            return;
+        }
+
+        if (event.getCause() == EntityDamageEvent.DamageCause.THORNS) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCustomThorns(EntityDamageByEntityEvent event) {
+        CustomEnchantEffectManager.ThornsEffect config = manager.thorns();
+        if (thorns == null || !config.enabled() || applyingCustomThorns) {
+            return;
+        }
+
+        if (event.getCause() == EntityDamageEvent.DamageCause.THORNS) {
+            return;
+        }
+
+        if (!(event.getEntity() instanceof LivingEntity defender)) {
+            return;
+        }
+
+        LivingEntity attacker = resolveLivingAttacker(event.getDamager());
+        if (attacker == null || attacker.equals(defender)) {
+            return;
+        }
+
+        int effectiveLevel = thornsEffectiveLevel(defender, config.levelMode());
+        if (effectiveLevel <= 0) {
+            return;
+        }
+
+        double chance = config.chance(effectiveLevel);
+        if (ThreadLocalRandom.current().nextDouble() >= chance) {
+            return;
+        }
+
+        double minDamage = config.minDamage(effectiveLevel);
+        double maxDamage = config.maxDamage(effectiveLevel);
+        double reflectedDamage = minDamage >= maxDamage
+                ? minDamage
+                : ThreadLocalRandom.current().nextDouble(minDamage, maxDamage);
+
+        applyingCustomThorns = true;
+        try {
+            attacker.damage(Math.max(0.0D, reflectedDamage), defender);
+        } finally {
+            applyingCustomThorns = false;
+        }
+
+        if (config.damageArmor()) {
+            damageOneThornsArmorPiece(defender, config.armorDamageAmount());
+        }
+
+        if (plugin.settings() != null && plugin.settings().debugEnabled()) {
+            plugin.getLogger().info("[EnchantStack Debug] Custom thorns:"
+                    + " defender=" + defender.getType()
+                    + ", attacker=" + attacker.getType()
+                    + ", effectiveLevel=" + effectiveLevel
+                    + ", chance=" + String.format(Locale.ROOT, "%.4f", chance)
+                    + ", reflectedDamage=" + String.format(Locale.ROOT, "%.4f", reflectedDamage));
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -415,6 +586,116 @@ public final class CustomEnchantEffectListener implements Listener {
         }
 
         return damageable.getDamage() / (double) item.getType().getMaxDurability();
+    }
+
+
+    private int rollCustomDurabilityDamage(int originalDamage, double damageChance, boolean perPoint) {
+        double safeChance = Math.max(0.0D, Math.min(1.0D, damageChance));
+        if (safeChance <= 0.0D) {
+            return 0;
+        }
+        if (safeChance >= 1.0D) {
+            return originalDamage;
+        }
+
+        if (perPoint) {
+            int result = 0;
+            for (int i = 0; i < originalDamage; i++) {
+                if (ThreadLocalRandom.current().nextDouble() < safeChance) {
+                    result++;
+                }
+            }
+            return result;
+        }
+
+        double expected = originalDamage * safeChance;
+        int base = (int) Math.floor(expected);
+        double fractional = expected - base;
+        return base + (ThreadLocalRandom.current().nextDouble() < fractional ? 1 : 0);
+    }
+
+    private boolean isArmor(ItemStack item) {
+        if (item == null) {
+            return false;
+        }
+
+        String name = item.getType().name();
+        return name.endsWith("_HELMET")
+                || name.endsWith("_CHESTPLATE")
+                || name.endsWith("_LEGGINGS")
+                || name.endsWith("_BOOTS")
+                || name.equals("ELYTRA");
+    }
+
+    private LivingEntity resolveLivingAttacker(org.bukkit.entity.Entity damager) {
+        if (damager instanceof LivingEntity livingEntity) {
+            return livingEntity;
+        }
+
+        if (damager instanceof Projectile projectile) {
+            ProjectileSource source = projectile.getShooter();
+            if (source instanceof LivingEntity livingEntity) {
+                return livingEntity;
+            }
+        }
+
+        return null;
+    }
+
+    private int thornsEffectiveLevel(LivingEntity entity, String mode) {
+        EntityEquipment equipment = entity.getEquipment();
+        if (equipment == null) {
+            return 0;
+        }
+
+        int total = 0;
+        int max = 0;
+        for (ItemStack armor : equipment.getArmorContents()) {
+            int level = getEnchantLevel(armor, thorns);
+            total += level;
+            max = Math.max(max, level);
+        }
+
+        return switch (mode) {
+            case "max", "highest" -> max;
+            default -> total;
+        };
+    }
+
+    private void damageOneThornsArmorPiece(LivingEntity entity, int amount) {
+        if (amount <= 0 || thorns == null) {
+            return;
+        }
+
+        EntityEquipment equipment = entity.getEquipment();
+        if (equipment == null) {
+            return;
+        }
+
+        List<ItemStack> candidates = new ArrayList<>();
+        for (ItemStack armor : equipment.getArmorContents()) {
+            if (getEnchantLevel(armor, thorns) > 0 && armor != null && armor.getItemMeta() instanceof Damageable) {
+                candidates.add(armor);
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return;
+        }
+
+        ItemStack item = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+        ItemMeta meta = item.getItemMeta();
+        if (!(meta instanceof Damageable damageable)) {
+            return;
+        }
+
+        int maxDurability = item.getType().getMaxDurability();
+        if (maxDurability <= 0) {
+            return;
+        }
+
+        damageable.setDamage(Math.min(maxDurability, damageable.getDamage() + amount));
+        item.setItemMeta(meta);
     }
 
     private ItemStack getAttackerMainHand(org.bukkit.entity.Entity damager) {

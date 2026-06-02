@@ -1,0 +1,31 @@
+# Custom Thorns reflected damage.
+# enabled: false = vanilla Thorns behavior.
+# enabled: true  = EnchantStack cancels vanilla Thorns damage and applies this custom reflection.
+enabled: false
+
+cancel-vanilla-thorns: true
+
+# total = sum Thorns levels across all armor pieces.
+# max = use only the highest Thorns level among armor pieces.
+level-mode: total
+
+chance:
+  # Final chance = min(max, base + effectiveLevel * per-level)
+  # 0.15 = 15% per effective level.
+  base: 0.0
+  per-level: 0.15
+  max: 1.0
+
+damage:
+  # Damage is randomly selected from [min, max).
+  # min = min-base + ((effectiveLevel - 1) * min-per-level)
+  # max = max-base + ((effectiveLevel - 1) * max-per-level)
+  min-base: 1.0
+  max-base: 4.0
+  min-per-level: 0.0
+  max-per-level: 0.0
+
+# Optional: damage one random armor piece that has Thorns when reflection triggers.
+durability-damage:
+  enabled: false
+  amount: 2

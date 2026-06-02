@@ -1,0 +1,30 @@
+# Custom Power effect for bows.
+# enabled: false = vanilla Power behavior.
+# enabled: true  = EnchantStack adjusts arrow base damage when the bow is fired.
+enabled: false
+
+# true = subtract the configured vanilla bonus first, then add the custom bonus.
+# false = add the custom bonus on top of vanilla behavior.
+subtract-vanilla-bonus: true
+
+# Custom bonus formula.
+# Modes:
+# - linear: base-damage + ((level - 1) * damage-per-level-after-first)
+# - per-level: level * damage-per-level
+# - vanilla: 0.5 * level + 0.5
+formula:
+  mode: linear
+  base-damage: 1.0
+  damage-per-level-after-first: 0.5
+  damage-per-level: 0.75
+
+# Optional exact values. If set, this overrides formula for that level.
+per-level-damage: {}
+
+# Used only when subtract-vanilla-bonus: true.
+# Vanilla Power is treated as +0.5 * level + 0.5 arrow damage.
+vanilla-formula:
+  mode: linear
+  base-damage: 1.0
+  damage-per-level-after-first: 0.5
+  damage-per-level: 0.0

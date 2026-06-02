@@ -1,0 +1,42 @@
+# Custom Unbreaking durability-loss formula.
+# enabled: false = vanilla Unbreaking behavior.
+# enabled: true  = EnchantStack rolls item durability damage with this config.
+enabled: false
+
+apply-to:
+  tools: true
+  armor: true
+
+# true = roll each durability damage point separately.
+# false = calculate expected damage and roll only the fractional remainder.
+roll-per-damage-point: true
+
+# Formula modes:
+# - reciprocal: damageChance = 1 / (base-denominator + level * level-multiplier)
+# - linear-prevent: damageChance = 1 - (base-prevent-chance + level * prevent-chance-per-level)
+# - fixed: always use fixed-damage-chance
+# - per-level: use per-level-damage-chance when available, otherwise fallback to reciprocal
+#
+# Lower damageChance = stronger Unbreaking.
+# Vanilla-like tool behavior is roughly reciprocal with base-denominator 1 and level-multiplier 1.
+tools:
+  mode: reciprocal
+  fixed-damage-chance: 1.0
+  base-denominator: 1.0
+  level-multiplier: 1.0
+  base-prevent-chance: 0.0
+  prevent-chance-per-level: 0.0
+  min-damage-chance: 0.0
+  max-damage-chance: 1.0
+  per-level-damage-chance: {}
+
+armor:
+  mode: reciprocal
+  fixed-damage-chance: 1.0
+  base-denominator: 1.0
+  level-multiplier: 1.0
+  base-prevent-chance: 0.0
+  prevent-chance-per-level: 0.0
+  min-damage-chance: 0.0
+  max-damage-chance: 1.0
+  per-level-damage-chance: {}
