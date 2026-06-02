@@ -1,31 +1,44 @@
-# Custom Thorns reflected damage.
-# enabled: false = vanilla Thorns behavior.
-# enabled: true  = EnchantStack cancels vanilla Thorns damage and applies this custom reflection.
+# Custom Thorns effect.
+# enabled: false means vanilla Minecraft Thorns behavior is used.
+# enabled: true means EnchantStack attempts to suppress vanilla Thorns for one tick and applies this custom effect.
 enabled: false
 
-cancel-vanilla-thorns: true
+# true is recommended.
+# EnchantStack temporarily removes Thorns from worn armor during the attack event and restores it next tick.
+suppress-vanilla-thorns: true
 
-# total = sum Thorns levels across all armor pieces.
-# max = use only the highest Thorns level among armor pieces.
-level-mode: total
+# If true, projectile attackers are resolved to their shooter.
+affect-projectile-shooter: true
 
 chance:
-  # Final chance = min(max, base + effectiveLevel * per-level)
-  # 0.15 = 15% per effective level.
+  # Modes:
+  # per-level: chance = base + extra * level
+  # fixed: chance = chance
+  # reciprocal / base-plus-extra-over-level are also supported, same as unbreaking.yml
+  mode: per-level
   base: 0.0
-  per-level: 0.15
-  max: 1.0
+  extra: 0.15
+  chance: 0.15
+  level-offset: 0.0
+  # Optional exact chance by level, written as 0.45 for 45%.
+  per-level: {}
 
 damage:
-  # Damage is randomly selected from [min, max).
-  # min = min-base + ((effectiveLevel - 1) * min-per-level)
-  # max = max-base + ((effectiveLevel - 1) * max-per-level)
-  min-base: 1.0
-  max-base: 4.0
-  min-per-level: 0.0
-  max-per-level: 0.0
+  # Modes:
+  # random-range: random between min and max
+  # per-level: damage = damage-per-level * level
+  # flat: damage = flat
+  mode: random-range
 
-# Optional: damage one random armor piece that has Thorns when reflection triggers.
-durability-damage:
-  enabled: false
-  amount: 2
+  # Bukkit damage units: 1.0 = half a heart, 2.0 = one heart.
+  min: 1.0
+  max: 4.0
+  damage-per-level: 1.0
+  flat: 2.0
+
+  # Vanilla total Thorns damage is capped at 4 damage points.
+  max-total-damage: 4.0
+
+knockback:
+  enabled: true
+  strength: 0.4

@@ -23,14 +23,14 @@ public final class CustomEnchantEffectManager {
     private DamageBonusEffect sharpness = DamageBonusEffect.disabledSharpness();
     private DamageBonusEffect baneOfArthropods = DamageBonusEffect.disabledTargeted();
     private DamageBonusEffect smite = DamageBonusEffect.disabledTargeted();
-    private DamageBonusEffect power = DamageBonusEffect.disabledPower();
-    private UnbreakingEffect unbreaking = UnbreakingEffect.disabled();
-    private ThornsEffect thorns = ThornsEffect.disabled();
     private ProtectionEffect protection = ProtectionEffect.disabled();
     private SpecialProtectionEffect blastProtection = SpecialProtectionEffect.disabled("blast_protection");
     private SpecialProtectionEffect fireProtection = SpecialProtectionEffect.disabled("fire_protection");
     private SpecialProtectionEffect projectileProtection = SpecialProtectionEffect.disabled("projectile_protection");
     private SpecialProtectionEffect featherFalling = SpecialProtectionEffect.disabled("feather_falling");
+    private PowerEffect power = PowerEffect.disabled();
+    private UnbreakingEffect unbreaking = UnbreakingEffect.disabled();
+    private ThornsEffect thorns = ThornsEffect.disabled();
 
     public CustomEnchantEffectManager(EnchantStackPlugin plugin) {
         this.plugin = plugin;
@@ -42,14 +42,14 @@ public final class CustomEnchantEffectManager {
         saveResourceIfMissing("customenchanteffect/sharpness.yml");
         saveResourceIfMissing("customenchanteffect/bane_of_arthropods.yml");
         saveResourceIfMissing("customenchanteffect/smite.yml");
-        saveResourceIfMissing("customenchanteffect/power.yml");
-        saveResourceIfMissing("customenchanteffect/unbreaking.yml");
-        saveResourceIfMissing("customenchanteffect/thorns.yml");
         saveResourceIfMissing("customenchanteffect/protection.yml");
         saveResourceIfMissing("customenchanteffect/blast_protection.yml");
         saveResourceIfMissing("customenchanteffect/fire_protection.yml");
         saveResourceIfMissing("customenchanteffect/projectile_protection.yml");
         saveResourceIfMissing("customenchanteffect/feather_falling.yml");
+        saveResourceIfMissing("customenchanteffect/power.yml");
+        saveResourceIfMissing("customenchanteffect/unbreaking.yml");
+        saveResourceIfMissing("customenchanteffect/thorns.yml");
     }
 
     public void reload() {
@@ -57,28 +57,28 @@ public final class CustomEnchantEffectManager {
         this.sharpness = loadDamageBonus(new File(folder, "sharpness.yml"), DamageBonusDefaults.sharpness());
         this.baneOfArthropods = loadDamageBonus(new File(folder, "bane_of_arthropods.yml"), DamageBonusDefaults.baneOfArthropods());
         this.smite = loadDamageBonus(new File(folder, "smite.yml"), DamageBonusDefaults.smite());
-        this.power = loadDamageBonus(new File(folder, "power.yml"), DamageBonusDefaults.power());
-        this.unbreaking = loadUnbreaking(new File(folder, "unbreaking.yml"));
-        this.thorns = loadThorns(new File(folder, "thorns.yml"));
         this.protection = loadProtection(new File(folder, "protection.yml"));
         this.blastProtection = loadSpecialProtection(new File(folder, "blast_protection.yml"), SpecialProtectionDefaults.blast());
         this.fireProtection = loadSpecialProtection(new File(folder, "fire_protection.yml"), SpecialProtectionDefaults.fire());
         this.projectileProtection = loadSpecialProtection(new File(folder, "projectile_protection.yml"), SpecialProtectionDefaults.projectile());
         this.featherFalling = loadSpecialProtection(new File(folder, "feather_falling.yml"), SpecialProtectionDefaults.featherFalling());
+        this.power = loadPower(new File(folder, "power.yml"));
+        this.unbreaking = loadUnbreaking(new File(folder, "unbreaking.yml"));
+        this.thorns = loadThorns(new File(folder, "thorns.yml"));
 
         plugin.getLogger().info("Loaded custom enchant effect config:"
                 + " mending=" + mending.enabled()
                 + ", sharpness=" + sharpness.enabled()
                 + ", bane_of_arthropods=" + baneOfArthropods.enabled()
                 + ", smite=" + smite.enabled()
-                + ", power=" + power.enabled()
-                + ", unbreaking=" + unbreaking.enabled()
-                + ", thorns=" + thorns.enabled()
                 + ", protection=" + protection.enabled()
                 + ", blast_protection=" + blastProtection.enabled()
                 + ", fire_protection=" + fireProtection.enabled()
                 + ", projectile_protection=" + projectileProtection.enabled()
-                + ", feather_falling=" + featherFalling.enabled());
+                + ", feather_falling=" + featherFalling.enabled()
+                + ", power=" + power.enabled()
+                + ", unbreaking=" + unbreaking.enabled()
+                + ", thorns=" + thorns.enabled());
     }
 
     public MendingEffect mending() {
@@ -95,18 +95,6 @@ public final class CustomEnchantEffectManager {
 
     public DamageBonusEffect smite() {
         return smite;
-    }
-
-    public DamageBonusEffect power() {
-        return power;
-    }
-
-    public UnbreakingEffect unbreaking() {
-        return unbreaking;
-    }
-
-    public ThornsEffect thorns() {
-        return thorns;
     }
 
     public ProtectionEffect protection() {
@@ -127,6 +115,18 @@ public final class CustomEnchantEffectManager {
 
     public SpecialProtectionEffect featherFalling() {
         return featherFalling;
+    }
+
+    public PowerEffect power() {
+        return power;
+    }
+
+    public UnbreakingEffect unbreaking() {
+        return unbreaking;
+    }
+
+    public ThornsEffect thorns() {
+        return thorns;
     }
 
     private void saveResourceIfMissing(String resourcePath) {
@@ -246,90 +246,6 @@ public final class CustomEnchantEffectManager {
         );
     }
 
-
-    private UnbreakingEffect loadUnbreaking(File file) {
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
-        boolean enabled = config.getBoolean("enabled", false);
-        boolean applyToTools = config.getBoolean("apply-to.tools", true);
-        boolean applyToArmor = config.getBoolean("apply-to.armor", true);
-        boolean rollPerDamagePoint = config.getBoolean("roll-per-damage-point", true);
-        UnbreakingRule tools = loadUnbreakingRule(config.getConfigurationSection("tools"), UnbreakingRule.defaultTool());
-        UnbreakingRule armor = loadUnbreakingRule(config.getConfigurationSection("armor"), UnbreakingRule.defaultArmor());
-        return new UnbreakingEffect(enabled, applyToTools, applyToArmor, rollPerDamagePoint, tools, armor);
-    }
-
-    private UnbreakingRule loadUnbreakingRule(ConfigurationSection section, UnbreakingRule defaults) {
-        if (section == null) {
-            return defaults;
-        }
-
-        String mode = normalizeMode(section.getString("mode", defaults.mode()));
-        double fixedDamageChance = clamp01(section.getDouble("fixed-damage-chance", defaults.fixedDamageChance()));
-        double baseDenominator = Math.max(0.0001D, section.getDouble("base-denominator", defaults.baseDenominator()));
-        double levelMultiplier = Math.max(0.0D, section.getDouble("level-multiplier", defaults.levelMultiplier()));
-        double basePreventChance = clamp01(section.getDouble("base-prevent-chance", defaults.basePreventChance()));
-        double preventChancePerLevel = Math.max(0.0D, section.getDouble("prevent-chance-per-level", defaults.preventChancePerLevel()));
-        double minDamageChance = clamp01(section.getDouble("min-damage-chance", defaults.minDamageChance()));
-        double maxDamageChance = clamp01(section.getDouble("max-damage-chance", defaults.maxDamageChance()));
-
-        Map<Integer, Double> perLevel = new HashMap<>();
-        ConfigurationSection perLevelSection = section.getConfigurationSection("per-level-damage-chance");
-        if (perLevelSection != null) {
-            for (String rawLevel : perLevelSection.getKeys(false)) {
-                try {
-                    int level = Integer.parseInt(rawLevel);
-                    if (level >= 1) {
-                        perLevel.put(level, clamp01(perLevelSection.getDouble(rawLevel, 1.0D)));
-                    }
-                } catch (NumberFormatException ignored) {
-                    plugin.getLogger().warning("Invalid unbreaking level in customenchanteffect/unbreaking.yml: " + rawLevel);
-                }
-            }
-        }
-
-        return new UnbreakingRule(
-                mode,
-                fixedDamageChance,
-                baseDenominator,
-                levelMultiplier,
-                basePreventChance,
-                preventChancePerLevel,
-                minDamageChance,
-                maxDamageChance,
-                perLevel
-        );
-    }
-
-    private ThornsEffect loadThorns(File file) {
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
-        boolean enabled = config.getBoolean("enabled", false);
-        boolean cancelVanilla = config.getBoolean("cancel-vanilla-thorns", true);
-        String levelMode = normalizeMode(config.getString("level-mode", "total"));
-        double chanceBase = clamp01(config.getDouble("chance.base", 0.0D));
-        double chancePerLevel = Math.max(0.0D, config.getDouble("chance.per-level", 0.15D));
-        double maxChance = clamp01(config.getDouble("chance.max", 1.0D));
-        double minDamageBase = Math.max(0.0D, config.getDouble("damage.min-base", 1.0D));
-        double maxDamageBase = Math.max(minDamageBase, config.getDouble("damage.max-base", 4.0D));
-        double minDamagePerLevel = config.getDouble("damage.min-per-level", 0.0D);
-        double maxDamagePerLevel = config.getDouble("damage.max-per-level", 0.0D);
-        boolean damageArmor = config.getBoolean("durability-damage.enabled", false);
-        int armorDamage = Math.max(0, config.getInt("durability-damage.amount", 2));
-        return new ThornsEffect(
-                enabled,
-                cancelVanilla,
-                levelMode,
-                chanceBase,
-                chancePerLevel,
-                maxChance,
-                minDamageBase,
-                maxDamageBase,
-                minDamagePerLevel,
-                maxDamagePerLevel,
-                damageArmor,
-                armorDamage
-        );
-    }
-
     private ProtectionEffect loadProtection(File file) {
         FileConfiguration config = YamlConfiguration.loadConfiguration(file);
         boolean enabled = config.getBoolean("enabled", false);
@@ -383,6 +299,121 @@ public final class CustomEnchantEffectManager {
         }
 
         return new SpecialProtectionEffect(enabled, defaults.enchantmentKey(), levelWeight, usesSharedProtectionFormula, causes);
+    }
+
+
+    private PowerEffect loadPower(File file) {
+        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        boolean enabled = config.getBoolean("enabled", false);
+        boolean subtractVanilla = config.getBoolean("subtract-vanilla-bonus", true);
+        boolean roundFinalDamageUpToHalfHeart = config.getBoolean("round-final-damage-up-to-half-heart", false);
+
+        ConfigurationSection formula = config.getConfigurationSection("formula");
+        String mode = formula == null ? "percent-level-plus-one" : formula.getString("mode", "percent-level-plus-one");
+        double percentPerLevelPlusOne = formula == null ? 0.25D : formula.getDouble("percent-per-level-plus-one", 0.25D);
+        double baseMultiplier = formula == null ? 1.0D : formula.getDouble("base-multiplier", 1.0D);
+        double multiplierPerLevel = formula == null ? 0.25D : formula.getDouble("multiplier-per-level", 0.25D);
+        double flatDamagePerLevel = formula == null ? 0.0D : formula.getDouble("flat-damage-per-level", 0.0D);
+
+        ConfigurationSection vanillaFormula = config.getConfigurationSection("vanilla-formula");
+        String vanillaMode = vanillaFormula == null ? "percent-level-plus-one" : vanillaFormula.getString("mode", "percent-level-plus-one");
+        double vanillaPercentPerLevelPlusOne = vanillaFormula == null ? 0.25D : vanillaFormula.getDouble("percent-per-level-plus-one", 0.25D);
+        double vanillaBaseMultiplier = vanillaFormula == null ? 1.0D : vanillaFormula.getDouble("base-multiplier", 1.0D);
+        double vanillaMultiplierPerLevel = vanillaFormula == null ? 0.25D : vanillaFormula.getDouble("multiplier-per-level", 0.25D);
+        double vanillaFlatDamagePerLevel = vanillaFormula == null ? 0.0D : vanillaFormula.getDouble("flat-damage-per-level", 0.0D);
+
+        return new PowerEffect(
+                enabled,
+                subtractVanilla,
+                roundFinalDamageUpToHalfHeart,
+                normalizeMode(mode),
+                percentPerLevelPlusOne,
+                baseMultiplier,
+                multiplierPerLevel,
+                flatDamagePerLevel,
+                normalizeMode(vanillaMode),
+                vanillaPercentPerLevelPlusOne,
+                vanillaBaseMultiplier,
+                vanillaMultiplierPerLevel,
+                vanillaFlatDamagePerLevel
+        );
+    }
+
+    private UnbreakingEffect loadUnbreaking(File file) {
+        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        boolean enabled = config.getBoolean("enabled", false);
+        boolean adjustVanillaPassedDamageOnly = config.getBoolean("adjust-vanilla-passed-damage-only", true);
+
+        ChanceFormula toolFormula = loadChanceFormula(config.getConfigurationSection("tools.reduce-chance"), ChanceFormula.vanillaTool());
+        ChanceFormula armorFormula = loadChanceFormula(config.getConfigurationSection("armor.reduce-chance"), ChanceFormula.vanillaArmor());
+        ChanceFormula vanillaToolFormula = loadChanceFormula(config.getConfigurationSection("vanilla.tools.reduce-chance"), ChanceFormula.vanillaTool());
+        ChanceFormula vanillaArmorFormula = loadChanceFormula(config.getConfigurationSection("vanilla.armor.reduce-chance"), ChanceFormula.vanillaArmor());
+
+        return new UnbreakingEffect(enabled, adjustVanillaPassedDamageOnly, toolFormula, armorFormula, vanillaToolFormula, vanillaArmorFormula);
+    }
+
+    private ChanceFormula loadChanceFormula(ConfigurationSection section, ChanceFormula defaults) {
+        if (section == null) {
+            return defaults;
+        }
+
+        Map<Integer, Double> perLevel = new HashMap<>();
+        ConfigurationSection perLevelSection = section.getConfigurationSection("per-level");
+        if (perLevelSection != null) {
+            for (String rawLevel : perLevelSection.getKeys(false)) {
+                try {
+                    int level = Integer.parseInt(rawLevel);
+                    if (level >= 1) {
+                        perLevel.put(level, clamp01(perLevelSection.getDouble(rawLevel, 0.0D)));
+                    }
+                } catch (NumberFormatException exception) {
+                    plugin.getLogger().warning("Invalid Unbreaking per-level key: " + rawLevel);
+                }
+            }
+        }
+
+        return new ChanceFormula(
+                normalizeMode(section.getString("mode", defaults.mode())),
+                clamp01(section.getDouble("chance", defaults.chance())),
+                section.getDouble("base", defaults.base()),
+                section.getDouble("extra", defaults.extra()),
+                section.getDouble("level-offset", defaults.levelOffset()),
+                perLevel
+        );
+    }
+
+    private ThornsEffect loadThorns(File file) {
+        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        boolean enabled = config.getBoolean("enabled", false);
+        boolean suppressVanillaThorns = config.getBoolean("suppress-vanilla-thorns", true);
+        boolean affectProjectileShooter = config.getBoolean("affect-projectile-shooter", true);
+        boolean knockbackEnabled = config.getBoolean("knockback.enabled", true);
+        double knockbackStrength = Math.max(0.0D, config.getDouble("knockback.strength", 0.4D));
+        double maxTotalDamage = Math.max(0.0D, config.getDouble("damage.max-total-damage", 4.0D));
+
+        ChanceFormula chanceFormula = loadChanceFormula(config.getConfigurationSection("chance"), new ChanceFormula("per-level", 0.0D, 0.0D, 0.15D, 0.0D, Map.of()));
+
+        ConfigurationSection damage = config.getConfigurationSection("damage");
+        String damageMode = damage == null ? "random-range" : normalizeMode(damage.getString("mode", "random-range"));
+        double minDamage = damage == null ? 1.0D : Math.max(0.0D, damage.getDouble("min", 1.0D));
+        double maxDamage = damage == null ? 4.0D : Math.max(0.0D, damage.getDouble("max", 4.0D));
+        double damagePerLevel = damage == null ? 1.0D : Math.max(0.0D, damage.getDouble("damage-per-level", 1.0D));
+        double flatDamage = damage == null ? 2.0D : Math.max(0.0D, damage.getDouble("flat", 2.0D));
+
+        return new ThornsEffect(
+                enabled,
+                suppressVanillaThorns,
+                affectProjectileShooter,
+                chanceFormula,
+                damageMode,
+                minDamage,
+                maxDamage,
+                damagePerLevel,
+                flatDamage,
+                maxTotalDamage,
+                knockbackEnabled,
+                knockbackStrength
+        );
     }
 
     private double readFractionOrDouble(ConfigurationSection section, String path, double fallback) {
@@ -466,10 +497,6 @@ public final class CustomEnchantEffectManager {
 
         public static DamageBonusEffect disabledTargeted() {
             return new DamageBonusEffect(false, "per-level", 0.0D, 0.0D, 2.5D, true, Map.of(), "per-level", 0.0D, 0.0D, 2.5D, true, Set.of());
-        }
-
-        public static DamageBonusEffect disabledPower() {
-            return new DamageBonusEffect(false, "linear", 1.0D, 0.5D, 0.75D, true, Map.of(), "linear", 1.0D, 0.5D, 0.0D, false, Set.of());
         }
 
         public boolean appliesTo(EntityType type) {
@@ -566,90 +593,150 @@ public final class CustomEnchantEffectManager {
     }
 
 
-    public record UnbreakingEffect(
+
+    public record PowerEffect(
             boolean enabled,
-            boolean applyToTools,
-            boolean applyToArmor,
-            boolean rollPerDamagePoint,
-            UnbreakingRule tools,
-            UnbreakingRule armor
+            boolean subtractVanillaBonus,
+            boolean roundFinalDamageUpToHalfHeart,
+            String mode,
+            double percentPerLevelPlusOne,
+            double baseMultiplier,
+            double multiplierPerLevel,
+            double flatDamagePerLevel,
+            String vanillaMode,
+            double vanillaPercentPerLevelPlusOne,
+            double vanillaBaseMultiplier,
+            double vanillaMultiplierPerLevel,
+            double vanillaFlatDamagePerLevel
     ) {
-        public static UnbreakingEffect disabled() {
-            return new UnbreakingEffect(false, true, true, true, UnbreakingRule.defaultTool(), UnbreakingRule.defaultArmor());
+        public static PowerEffect disabled() {
+            return new PowerEffect(false, true, false, "percent-level-plus-one", 0.25D, 1.0D, 0.25D, 0.0D, "percent-level-plus-one", 0.25D, 1.0D, 0.25D, 0.0D);
         }
 
-        public double damageChance(int level, boolean armorItem) {
-            return (armorItem ? armor : tools).damageChance(level);
+        public double customMultiplier(int level) {
+            return multiplier(mode, percentPerLevelPlusOne, baseMultiplier, multiplierPerLevel, level);
+        }
+
+        public double vanillaMultiplier(int level) {
+            return multiplier(vanillaMode, vanillaPercentPerLevelPlusOne, vanillaBaseMultiplier, vanillaMultiplierPerLevel, level);
+        }
+
+        public double customFlatBonus(int level) {
+            return flatBonus(mode, flatDamagePerLevel, level);
+        }
+
+        public double vanillaFlatBonus(int level) {
+            return flatBonus(vanillaMode, vanillaFlatDamagePerLevel, level);
+        }
+
+        private double multiplier(String mode, double percentPerLevelPlusOne, double baseMultiplier, double multiplierPerLevel, int level) {
+            int safeLevel = Math.max(1, level);
+            return switch (mode) {
+                case "linear-multiplier" -> Math.max(0.0D, baseMultiplier + multiplierPerLevel * safeLevel);
+                case "flat-damage", "flat-per-level" -> 1.0D;
+                default -> Math.max(0.0D, 1.0D + percentPerLevelPlusOne * (safeLevel + 1));
+            };
+        }
+
+        private double flatBonus(String mode, double flatDamagePerLevel, int level) {
+            int safeLevel = Math.max(1, level);
+            return switch (mode) {
+                case "flat-damage", "flat-per-level" -> Math.max(0.0D, flatDamagePerLevel * safeLevel);
+                default -> 0.0D;
+            };
         }
     }
 
-    public record UnbreakingRule(
+    public record ChanceFormula(
             String mode,
-            double fixedDamageChance,
-            double baseDenominator,
-            double levelMultiplier,
-            double basePreventChance,
-            double preventChancePerLevel,
-            double minDamageChance,
-            double maxDamageChance,
-            Map<Integer, Double> perLevelDamageChance
+            double chance,
+            double base,
+            double extra,
+            double levelOffset,
+            Map<Integer, Double> perLevel
     ) {
-        public static UnbreakingRule defaultTool() {
-            return new UnbreakingRule("reciprocal", 1.0D, 1.0D, 1.0D, 0.0D, 0.0D, 0.0D, 1.0D, Map.of());
+        public static ChanceFormula vanillaTool() {
+            return new ChanceFormula("reciprocal", 0.0D, 0.0D, 1.0D, 1.0D, Map.of());
         }
 
-        public static UnbreakingRule defaultArmor() {
-            return new UnbreakingRule("reciprocal", 1.0D, 1.0D, 1.0D, 0.0D, 0.0D, 0.0D, 1.0D, Map.of());
+        public static ChanceFormula vanillaArmor() {
+            return new ChanceFormula("base-plus-extra-over-level", 0.0D, 0.60D, 0.40D, 1.0D, Map.of());
         }
 
-        public double damageChance(int level) {
-            int safeLevel = Math.max(0, level);
-            Double configured = perLevelDamageChance.get(safeLevel);
-            double chance;
+        public double chance(int level) {
+            int safeLevel = Math.max(1, level);
+            Double configured = perLevel.get(safeLevel);
             if (configured != null) {
-                chance = configured;
-            } else {
-                chance = switch (mode) {
-                    case "fixed", "constant" -> fixedDamageChance;
-                    case "linear-prevent", "prevent-linear" -> 1.0D - (basePreventChance + preventChancePerLevel * safeLevel);
-                    default -> 1.0D / Math.max(0.0001D, baseDenominator + levelMultiplier * safeLevel);
-                };
+                return Math.max(0.0D, Math.min(1.0D, configured));
             }
 
-            return Math.max(minDamageChance, Math.min(maxDamageChance, chance));
+            double denominator = Math.max(0.0001D, safeLevel + levelOffset);
+            double value = switch (mode) {
+                case "fixed" -> chance;
+                case "per-level" -> extra * safeLevel + base;
+                case "base-plus-extra-over-level" -> base + extra / denominator;
+                default -> extra / denominator + base;
+            };
+
+            return Math.max(0.0D, Math.min(1.0D, value));
+        }
+    }
+
+    public record UnbreakingEffect(
+            boolean enabled,
+            boolean adjustVanillaPassedDamageOnly,
+            ChanceFormula toolReduceChance,
+            ChanceFormula armorReduceChance,
+            ChanceFormula vanillaToolReduceChance,
+            ChanceFormula vanillaArmorReduceChance
+    ) {
+        public static UnbreakingEffect disabled() {
+            return new UnbreakingEffect(false, true, ChanceFormula.vanillaTool(), ChanceFormula.vanillaArmor(), ChanceFormula.vanillaTool(), ChanceFormula.vanillaArmor());
+        }
+
+        public double customReduceChance(int level, boolean armor) {
+            return armor ? armorReduceChance.chance(level) : toolReduceChance.chance(level);
+        }
+
+        public double vanillaReduceChance(int level, boolean armor) {
+            return armor ? vanillaArmorReduceChance.chance(level) : vanillaToolReduceChance.chance(level);
         }
     }
 
     public record ThornsEffect(
             boolean enabled,
-            boolean cancelVanillaThorns,
-            String levelMode,
-            double chanceBase,
-            double chancePerLevel,
-            double chanceMax,
-            double minDamageBase,
-            double maxDamageBase,
-            double minDamagePerLevel,
-            double maxDamagePerLevel,
-            boolean damageArmor,
-            int armorDamageAmount
+            boolean suppressVanillaThorns,
+            boolean affectProjectileShooter,
+            ChanceFormula chanceFormula,
+            String damageMode,
+            double minDamage,
+            double maxDamage,
+            double damagePerLevel,
+            double flatDamage,
+            double maxTotalDamage,
+            boolean knockbackEnabled,
+            double knockbackStrength
     ) {
         public static ThornsEffect disabled() {
-            return new ThornsEffect(false, true, "total", 0.0D, 0.15D, 1.0D, 1.0D, 4.0D, 0.0D, 0.0D, false, 2);
+            return new ThornsEffect(false, true, true, new ChanceFormula("per-level", 0.0D, 0.0D, 0.15D, 0.0D, Map.of()), "random-range", 1.0D, 4.0D, 1.0D, 2.0D, 4.0D, true, 0.4D);
         }
 
-        public double chance(int effectiveLevel) {
-            int safeLevel = Math.max(0, effectiveLevel);
-            return Math.max(0.0D, Math.min(chanceMax, chanceBase + chancePerLevel * safeLevel));
+        public double procChance(int level) {
+            return chanceFormula.chance(level);
         }
 
-        public double minDamage(int effectiveLevel) {
-            return Math.max(0.0D, minDamageBase + Math.max(0, effectiveLevel - 1) * minDamagePerLevel);
-        }
-
-        public double maxDamage(int effectiveLevel) {
-            double min = minDamage(effectiveLevel);
-            return Math.max(min, maxDamageBase + Math.max(0, effectiveLevel - 1) * maxDamagePerLevel);
+        public double damage(int level, java.util.random.RandomGenerator random) {
+            int safeLevel = Math.max(1, level);
+            double value = switch (damageMode) {
+                case "per-level" -> damagePerLevel * safeLevel;
+                case "flat" -> flatDamage;
+                default -> {
+                    double min = Math.min(minDamage, maxDamage);
+                    double max = Math.max(minDamage, maxDamage);
+                    yield min + random.nextDouble() * Math.max(0.0D, max - min);
+                }
+            };
+            return Math.max(0.0D, value);
         }
     }
 
@@ -667,10 +754,6 @@ public final class CustomEnchantEffectManager {
     ) {
         private static DamageBonusDefaults sharpness() {
             return new DamageBonusDefaults("linear", 2.0D, 1.0D, 0.75D, "vanilla-sharpness", 1.0D, 0.5D, 0.0D, false, Set.of());
-        }
-
-        private static DamageBonusDefaults power() {
-            return new DamageBonusDefaults("linear", 1.0D, 0.5D, 0.75D, "linear", 1.0D, 0.5D, 0.0D, false, Set.of());
         }
 
         private static DamageBonusDefaults baneOfArthropods() {

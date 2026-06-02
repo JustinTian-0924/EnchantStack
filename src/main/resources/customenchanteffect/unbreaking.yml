@@ -1,42 +1,51 @@
-# Custom Unbreaking durability-loss formula.
-# enabled: false = vanilla Unbreaking behavior.
-# enabled: true  = EnchantStack rolls item durability damage with this config.
+# Custom Unbreaking durability loss formula.
+# enabled: false means vanilla Minecraft Unbreaking behavior is used.
+# enabled: true adjusts durability damage that passes vanilla's own Unbreaking roll.
+#
+# Important limitation:
+# Bukkit's PlayerItemDamageEvent usually fires only when vanilla has already decided durability should be reduced.
+# Therefore EnchantStack can reliably make Unbreaking weaker or equal to vanilla.
+# If you configure a stronger-than-vanilla formula, the plugin cannot recreate durability-loss events that vanilla already skipped.
 enabled: false
 
-apply-to:
-  tools: true
-  armor: true
+# true is recommended.
+# It converts vanilla-passed durability hits into your configured final reduce chance.
+adjust-vanilla-passed-damage-only: true
 
-# true = roll each durability damage point separately.
-# false = calculate expected damage and roll only the fractional remainder.
-roll-per-damage-point: true
-
-# Formula modes:
-# - reciprocal: damageChance = 1 / (base-denominator + level * level-multiplier)
-# - linear-prevent: damageChance = 1 - (base-prevent-chance + level * prevent-chance-per-level)
-# - fixed: always use fixed-damage-chance
-# - per-level: use per-level-damage-chance when available, otherwise fallback to reciprocal
-#
-# Lower damageChance = stronger Unbreaking.
-# Vanilla-like tool behavior is roughly reciprocal with base-denominator 1 and level-multiplier 1.
 tools:
-  mode: reciprocal
-  fixed-damage-chance: 1.0
-  base-denominator: 1.0
-  level-multiplier: 1.0
-  base-prevent-chance: 0.0
-  prevent-chance-per-level: 0.0
-  min-damage-chance: 0.0
-  max-damage-chance: 1.0
-  per-level-damage-chance: {}
+  reduce-chance:
+    # Vanilla most-item behavior:
+    # chance that use reduces durability = 1 / (level + 1)
+    # level 1 = 50%, level 2 = 33.33%, level 3 = 25%
+    mode: reciprocal
+    base: 0.0
+    extra: 1.0
+    level-offset: 1.0
+    per-level: {}
 
 armor:
-  mode: reciprocal
-  fixed-damage-chance: 1.0
-  base-denominator: 1.0
-  level-multiplier: 1.0
-  base-prevent-chance: 0.0
-  prevent-chance-per-level: 0.0
-  min-damage-chance: 0.0
-  max-damage-chance: 1.0
-  per-level-damage-chance: {}
+  reduce-chance:
+    # Vanilla armor behavior:
+    # chance that durability is reduced = 0.60 + 0.40 / (level + 1)
+    # level 1 = 80%, level 2 = 73.33%, level 3 = 70%
+    mode: base-plus-extra-over-level
+    base: 0.60
+    extra: 0.40
+    level-offset: 1.0
+    per-level: {}
+
+# Vanilla formulas used for conditional correction.
+# Usually you should not change this section.
+vanilla:
+  tools:
+    reduce-chance:
+      mode: reciprocal
+      base: 0.0
+      extra: 1.0
+      level-offset: 1.0
+  armor:
+    reduce-chance:
+      mode: base-plus-extra-over-level
+      base: 0.60
+      extra: 0.40
+      level-offset: 1.0

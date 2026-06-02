@@ -1,30 +1,35 @@
 # Custom Power effect for bows.
-# enabled: false = vanilla Power behavior.
-# enabled: true  = EnchantStack adjusts arrow base damage when the bow is fired.
+# enabled: false means vanilla Minecraft Power behavior is used.
+# enabled: true means EnchantStack replaces the vanilla Power multiplier with this custom formula.
 enabled: false
 
-# true = subtract the configured vanilla bonus first, then add the custom bonus.
-# false = add the custom bonus on top of vanilla behavior.
+# true = estimate and remove vanilla Power first, then apply the custom formula.
+# Recommended for override behavior.
 subtract-vanilla-bonus: true
 
-# Custom bonus formula.
-# Modes:
-# - linear: base-damage + ((level - 1) * damage-per-level-after-first)
-# - per-level: level * damage-per-level
-# - vanilla: 0.5 * level + 0.5
+# If true, final arrow damage is rounded up to the nearest half-heart.
+# Bukkit damage units are half-hearts, so this uses Math.ceil(finalDamage).
+round-final-damage-up-to-half-heart: false
+
 formula:
-  mode: linear
-  base-damage: 1.0
-  damage-per-level-after-first: 0.5
-  damage-per-level: 0.75
+  # Modes:
+  # percent-level-plus-one:
+  #   final multiplier = 1 + percent-per-level-plus-one * (level + 1)
+  #   Vanilla-like: level 1 => 1.50x, level 5 => 2.50x
+  # linear-multiplier:
+  #   final multiplier = base-multiplier + multiplier-per-level * level
+  # flat-damage:
+  #   no multiplier change, add flat-damage-per-level * level instead
+  mode: percent-level-plus-one
+  percent-per-level-plus-one: 0.25
+  base-multiplier: 1.0
+  multiplier-per-level: 0.25
+  flat-damage-per-level: 0.0
 
-# Optional exact values. If set, this overrides formula for that level.
-per-level-damage: {}
-
-# Used only when subtract-vanilla-bonus: true.
-# Vanilla Power is treated as +0.5 * level + 0.5 arrow damage.
+# Vanilla Power formula to remove when subtract-vanilla-bonus is true.
 vanilla-formula:
-  mode: linear
-  base-damage: 1.0
-  damage-per-level-after-first: 0.5
-  damage-per-level: 0.0
+  mode: percent-level-plus-one
+  percent-per-level-plus-one: 0.25
+  base-multiplier: 1.0
+  multiplier-per-level: 0.25
+  flat-damage-per-level: 0.0
