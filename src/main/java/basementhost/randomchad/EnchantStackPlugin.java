@@ -2,19 +2,21 @@ package basementhost.randomchad;
 
 import basementhost.randomchad.command.EnchantStackCommand;
 import basementhost.randomchad.command.XpBottleCommand;
-import basementhost.randomchad.custom.CustomEnchantEffectListener;
-import basementhost.randomchad.custom.CustomEnchantEffectManager;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.config.SettingsLoader;
+import basementhost.randomchad.custom.CustomEnchantEffectListener;
+import basementhost.randomchad.custom.CustomEnchantEffectManager;
+import basementhost.randomchad.language.LanguageManager;
 import basementhost.randomchad.listener.AnvilExperiencePaymentListener;
+import basementhost.randomchad.listener.AnvilListener;
 import basementhost.randomchad.listener.AuraSkillsEnchantingXpListener;
 import basementhost.randomchad.listener.XpBottleListener;
-import basementhost.randomchad.language.LanguageManager;
-import basementhost.randomchad.listener.AnvilListener;
-import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
-import basementhost.randomchad.protocol.ProtocolLibAnvilCostPacketAdapter;
-import basementhost.randomchad.service.OperationTracker;
+import basementhost.randomchad.protocol.AnvilClientBypassService;
+import basementhost.randomchad.protocol.AnvilPacketProvider;
+import basementhost.randomchad.protocol.AnvilWindowTracker;
+import basementhost.randomchad.protocol.PacketProviderFactory;
 import basementhost.randomchad.service.AnvilCostCache;
+import basementhost.randomchad.service.OperationTracker;
 import basementhost.randomchad.service.VaultEconomyService;
 import basementhost.randomchad.service.XpBottleService;
 import org.bukkit.NamespacedKey;
@@ -25,15 +27,16 @@ public final class EnchantStackPlugin extends JavaPlugin {
 
     private SettingsLoader settingsLoader;
     private OperationTracker operationTracker;
-    private ProtocolLibAnvilCostPacketAdapter protocolLibAnvilCostPacketAdapter;
-    private ProtocolLibAnvilClientBypassService protocolLibAnvilClientBypassService;
+    private AnvilPacketProvider packetProvider;
+    private AnvilClientBypassService anvilClientBypassService;
+    private AnvilWindowTracker anvilWindowTracker;
     private LanguageManager languageManager;
     private AnvilCostCache anvilCostCache;
     private VaultEconomyService vaultEconomyService;
     private XpBottleService xpBottleService;
     private CustomEnchantEffectManager customEnchantEffectManager;
     private NamespacedKey xpBottleExperienceKey;
-    private EnchantStackSettings settings;
+    private volatile EnchantStackSettings settings;
 
     @Override
     public void onEnable() {
@@ -50,25 +53,72 @@ public final class EnchantStackPlugin extends JavaPlugin {
         this.customEnchantEffectManager = new CustomEnchantEffectManager(this);
         this.customEnchantEffectManager.saveBundledDefaults();
         this.xpBottleExperienceKey = new NamespacedKey(this, "xp_bottle_experience");
-        this.protocolLibAnvilClientBypassService = new ProtocolLibAnvilClientBypassService(this);
+        this.anvilWindowTracker = new AnvilWindowTracker();
 
         reloadLocalSettings();
 
+        this.packetProvider = PacketProviderFactory.createAndRegister(this, anvilWindowTracker);
+        if (packetProvider == null) {
+            getLogger().severe("EnchantStack requires either PacketEvents or ProtocolLib.");
+            getLogger().severe("Install and enable at least one supported packet library, then restart the server.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        this.anvilClientBypassService = new AnvilClientBypassService(this, packetProvider);
+
+        getServer().getPluginManager().registerEvents(anvilWindowTracker, this);
+        getServer().getPluginManager().registerEvents(anvilClientBypassService, this);
         getServer().getPluginManager().registerEvents(
-                new AnvilListener(this, operationTracker, protocolLibAnvilClientBypassService),
+                new AnvilListener(this, operationTracker, anvilClientBypassService),
                 this
         );
 
         getServer().getPluginManager().registerEvents(new AuraSkillsEnchantingXpListener(this), this);
         getServer().getPluginManager().registerEvents(new AnvilExperiencePaymentListener(this), this);
         getServer().getPluginManager().registerEvents(new XpBottleListener(this, xpBottleService), this);
-        getServer().getPluginManager().registerEvents(new CustomEnchantEffectListener(this, customEnchantEffectManager), this);
+        getServer().getPluginManager().registerEvents(
+                new CustomEnchantEffectListener(this, customEnchantEffectManager),
+                this
+        );
 
-        getServer().getPluginManager().registerEvents(protocolLibAnvilClientBypassService, this);
+        registerCommands();
 
-        this.protocolLibAnvilCostPacketAdapter = new ProtocolLibAnvilCostPacketAdapter(this);
-        this.protocolLibAnvilCostPacketAdapter.register();
+        getLogger().info("EnchantStack enabled with " + packetProvider.name() + ".");
+    }
 
+    @Override
+    public void onDisable() {
+        if (anvilClientBypassService != null) {
+            try {
+                anvilClientBypassService.resetAllOnlinePlayers();
+            } catch (Throwable throwable) {
+                getLogger().warning("Failed to reset all client bypass states cleanly: "
+                        + throwable.getMessage());
+            }
+        }
+
+        if (packetProvider != null) {
+            try {
+                packetProvider.unregister();
+            } catch (Throwable throwable) {
+                getLogger().warning("Failed to unregister " + packetProvider.name()
+                        + " cleanly: " + throwable.getMessage());
+            }
+        }
+
+        if (anvilWindowTracker != null) {
+            anvilWindowTracker.clear();
+        }
+
+        if (anvilCostCache != null) {
+            anvilCostCache.clear();
+        }
+
+        getLogger().info("EnchantStack disabled.");
+    }
+
+    private void registerCommands() {
         PluginCommand command = getCommand("enchantstack");
         if (command != null) {
             command.setExecutor(new EnchantStackCommand(this));
@@ -82,25 +132,6 @@ public final class EnchantStackPlugin extends JavaPlugin {
         } else {
             getLogger().warning("Command xpbottle is not registered. Check plugin.yml.");
         }
-
-        getLogger().info("EnchantStack enabled.");
-    }
-
-    @Override
-    public void onDisable() {
-        if (protocolLibAnvilCostPacketAdapter != null) {
-            protocolLibAnvilCostPacketAdapter.unregister();
-        }
-
-        if (protocolLibAnvilClientBypassService != null) {
-            protocolLibAnvilClientBypassService.resetAllOnlinePlayers();
-        }
-
-        if (anvilCostCache != null) {
-            anvilCostCache.clear();
-        }
-
-        getLogger().info("EnchantStack disabled.");
     }
 
     public void reloadLocalSettings() {

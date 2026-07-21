@@ -4,7 +4,7 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.display.PlayerAnvilCostDisplayService;
 import basementhost.randomchad.integration.AuraSkillsAnvilDiscountIntegration;
-import basementhost.randomchad.protocol.ProtocolLibAnvilClientBypassService;
+import basementhost.randomchad.protocol.AnvilClientBypassService;
 import basementhost.randomchad.model.CostBreakdown;
 import basementhost.randomchad.model.EnchantmentCostRule;
 import basementhost.randomchad.model.MergeResult;
@@ -25,14 +25,14 @@ public final class AnvilListener implements Listener {
 
     private final EnchantStackPlugin plugin;
     private final OperationTracker operationTracker;
-    private final ProtocolLibAnvilClientBypassService clientBypassService;
+    private final AnvilClientBypassService clientBypassService;
     private final PlayerAnvilCostDisplayService displayService;
     private final AuraSkillsAnvilDiscountIntegration auraSkillsIntegration;
 
     public AnvilListener(
             EnchantStackPlugin plugin,
             OperationTracker operationTracker,
-            ProtocolLibAnvilClientBypassService clientBypassService
+            AnvilClientBypassService clientBypassService
     ) {
         this.plugin = plugin;
         this.operationTracker = operationTracker;
@@ -118,7 +118,7 @@ public final class AnvilListener implements Listener {
         }
 
         // Important: keep the server-side cost as the real full cost.
-        // ProtocolLib only spoofs the cost packet sent to the vanilla client so the UI does not say "Too Expensive".
+        // The active packet provider only spoofs the cost sent to the vanilla client so the UI does not say "Too Expensive".
         view.setRepairCost(cost.finalCost());
         view.setMaximumRepairCost(Math.max(settings.maximumRepairCost(), cost.finalCost()));
 
