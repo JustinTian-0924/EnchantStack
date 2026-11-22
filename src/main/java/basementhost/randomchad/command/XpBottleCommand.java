@@ -4,18 +4,17 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.service.VaultEconomyService;
 import basementhost.randomchad.service.XpBottleService;
 import basementhost.randomchad.util.MinecraftExperience;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.Material;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
 import java.util.Map;
 
-public final class XpBottleCommand implements CommandExecutor {
+public final class XpBottleCommand implements BasicCommand {
 
     private final EnchantStackPlugin plugin;
     private final XpBottleService xpBottleService;
@@ -26,24 +25,22 @@ public final class XpBottleCommand implements CommandExecutor {
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!command.getName().equalsIgnoreCase("xpbottle")) {
-            return false;
-        }
+    public void execute(CommandSourceStack source, String[] args) {
+        CommandSender sender = source.getSender();
 
         if (!(sender instanceof Player player)) {
             sender.sendMessage(plugin.language().component("xpbottle.command.players-only"));
-            return true;
+            return;
         }
 
         if (!xpBottleService.enabled()) {
             player.sendMessage(plugin.language().component("xpbottle.command.disabled"));
-            return true;
+            return;
         }
 
         if (args.length != 2) {
             player.sendMessage(plugin.language().component("xpbottle.command.usage"));
-            return true;
+            return;
         }
 
         int requestedExperience;
@@ -53,7 +50,7 @@ public final class XpBottleCommand implements CommandExecutor {
             bottles = Integer.parseInt(args[1]);
         } catch (NumberFormatException exception) {
             player.sendMessage(plugin.language().component("xpbottle.command.invalid-number"));
-            return true;
+            return;
         }
 
         if (requestedExperience < xpBottleService.minExperiencePerBottle()
@@ -62,14 +59,14 @@ public final class XpBottleCommand implements CommandExecutor {
                     "min", Integer.toString(xpBottleService.minExperiencePerBottle()),
                     "max", Integer.toString(xpBottleService.maxExperiencePerBottle())
             )));
-            return true;
+            return;
         }
 
         if (bottles < 1 || bottles > xpBottleService.maxBottlesPerCommand()) {
             player.sendMessage(plugin.language().component("xpbottle.command.invalid-bottles", Map.of(
                     "max", Integer.toString(xpBottleService.maxBottlesPerCommand())
             )));
-            return true;
+            return;
         }
 
         ItemStack hand = player.getInventory().getItem(EquipmentSlot.HAND);
@@ -77,7 +74,7 @@ public final class XpBottleCommand implements CommandExecutor {
             player.sendMessage(plugin.language().component("xpbottle.command.need-glass-bottles", Map.of(
                     "bottles", Integer.toString(bottles)
             )));
-            return true;
+            return;
         }
 
 		int storedExperience = xpBottleService.calculateStoredExperience(requestedExperience);
@@ -86,13 +83,13 @@ public final class XpBottleCommand implements CommandExecutor {
 		long totalRequestedLong = (long) requiredExperiencePerBottle * bottles;
 		if (totalRequestedLong > Integer.MAX_VALUE) {
 			player.sendMessage(plugin.language().component("xpbottle.command.too-large"));
-			return true;
+			return;
 		}
 
 		int totalRequestedExperience = (int) totalRequestedLong;
         if (storedExperience <= 0) {
             player.sendMessage(plugin.language().component("xpbottle.command.stored-zero"));
-            return true;
+            return;
         }
 
         int playerExperience = MinecraftExperience.getTotalExperience(player);
@@ -101,7 +98,7 @@ public final class XpBottleCommand implements CommandExecutor {
                     "required-xp", Integer.toString(totalRequestedExperience),
                     "current-xp", Integer.toString(playerExperience)
             )));
-            return true;
+            return;
         }
 
         double price = xpBottleService.calculatePrice(requestedExperience, bottles);
@@ -109,14 +106,14 @@ public final class XpBottleCommand implements CommandExecutor {
             VaultEconomyService economy = xpBottleService.economyService();
             if (!economy.isAvailable()) {
                 player.sendMessage(plugin.language().component("xpbottle.command.economy-unavailable"));
-                return true;
+                return;
             }
 
             if (!economy.has(player, price)) {
                 player.sendMessage(plugin.language().component("xpbottle.command.not-enough-money", Map.of(
                         "money", economy.format(price)
                 )));
-                return true;
+                return;
             }
 
             VaultEconomyService.EconomyWithdrawal withdrawal = economy.withdraw(player, price);
@@ -124,7 +121,7 @@ public final class XpBottleCommand implements CommandExecutor {
                 player.sendMessage(plugin.language().component("xpbottle.command.payment-failed", Map.of(
                         "error", withdrawal.errorMessage() == null ? "unknown" : withdrawal.errorMessage()
                 )));
-                return true;
+                return;
             }
         }
 
@@ -133,7 +130,7 @@ public final class XpBottleCommand implements CommandExecutor {
                     "required-xp", Integer.toString(totalRequestedExperience),
                     "current-xp", Integer.toString(MinecraftExperience.getTotalExperience(player))
             )));
-            return true;
+            return;
         }
 
         int remaining = hand.getAmount() - bottles;
@@ -157,7 +154,10 @@ public final class XpBottleCommand implements CommandExecutor {
 				"money", formattedPrice,
 				"loss-rate", String.format(java.util.Locale.ROOT, "%.2f", xpBottleService.experienceLossRate() * 100.0D)
 		)));
+    }
 
-        return true;
+    @Override
+    public String permission() {
+        return "enchantstack.xpbottle";
     }
 }

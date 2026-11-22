@@ -3,15 +3,16 @@ package basementhost.randomchad.command;
 import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.model.EnchantmentCostRule;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.NamespacedKey;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
 import java.util.Locale;
 import java.util.Map;
 
-public final class EnchantStackCommand implements CommandExecutor {
+public final class EnchantStackCommand implements BasicCommand {
 
     private final EnchantStackPlugin plugin;
 
@@ -20,11 +21,8 @@ public final class EnchantStackCommand implements CommandExecutor {
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!command.getName().equalsIgnoreCase("enchantstack")) {
-            return false;
-        }
-
+    public void execute(CommandSourceStack source, String[] args) {
+        CommandSender sender = source.getSender();
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             plugin.reloadLocalSettings();
 
@@ -57,46 +55,54 @@ public final class EnchantStackCommand implements CommandExecutor {
                     "enabled", Boolean.toString(settings.debugEnabled())
             )));
 
-            return true;
+            return;
         }
 
         if (args.length == 2 && args[0].equalsIgnoreCase("rule")) {
             showRule(sender, args[1]);
-            return true;
+            return;
         }
 
         sender.sendMessage(plugin.language().component("commands.usage"));
-        return true;
+    }
+
+    @Override
+    public String permission() {
+        return "enchantstack.admin";
     }
 
     private void showRule(CommandSender sender, String rawEnchantKey) {
         EnchantStackSettings settings = plugin.settings();
         if (settings == null) {
-            sender.sendMessage("§c[EnchantStack] Settings are not loaded.");
+            sendRuleMessage(sender, "§c[EnchantStack] Settings are not loaded.");
             return;
         }
 
         NamespacedKey key = parseMinecraftKey(rawEnchantKey);
         if (key == null) {
-            sender.sendMessage("§c[EnchantStack] Invalid enchantment key: " + rawEnchantKey);
+            sendRuleMessage(sender, "§c[EnchantStack] Invalid enchantment key: " + rawEnchantKey);
             return;
         }
 
         EnchantmentCostRule rule = settings.enchantmentRule(key);
         if (rule == null) {
-            sender.sendMessage("§c[EnchantStack] No rule loaded for " + key + ". Check plugins/EnchantStack/enchant.yml.");
+            sendRuleMessage(sender, "§c[EnchantStack] No rule loaded for " + key + ". Check plugins/EnchantStack/enchant.yml.");
             return;
         }
 
-        sender.sendMessage("§e[EnchantStack] Runtime rule for §6" + key + "§e:");
-        sender.sendMessage("§7Source file: §fplugins/EnchantStack/enchant.yml");
-        sender.sendMessage("§7use: §f" + rule.use() + " §7max-level: §f" + rule.maxLevel());
+        sendRuleMessage(sender, "§e[EnchantStack] Runtime rule for §6" + key + "§e:");
+        sendRuleMessage(sender, "§7Source file: §fplugins/EnchantStack/enchant.yml");
+        sendRuleMessage(sender, "§7use: §f" + rule.use() + " §7max-level: §f" + rule.maxLevel());
 
         for (int level = 1; level <= rule.maxLevel(); level++) {
             EnchantmentCostRule.LevelCost cost = rule.costForLevel(level);
-            sender.sendMessage("§8- §7" + level + ": level=§f" + cost.level()
+            sendRuleMessage(sender, "§8- §7" + level + ": level=§f" + cost.level()
                     + " §7experience=§f" + cost.experience());
         }
+    }
+
+    private void sendRuleMessage(CommandSender sender, String message) {
+        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(message));
     }
 
     private NamespacedKey parseMinecraftKey(String input) {

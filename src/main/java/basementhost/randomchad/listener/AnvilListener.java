@@ -12,6 +12,7 @@ import basementhost.randomchad.service.AnvilCostCalculator;
 import basementhost.randomchad.service.EnchantmentMerger;
 import basementhost.randomchad.service.OperationTracker;
 import basementhost.randomchad.util.ItemEnchantments;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.EventHandler;
@@ -237,10 +238,11 @@ public final class AnvilListener implements Listener {
 
         if (settings.debugNotifyPlayer()) {
             HumanEntity player = event.getView().getPlayer();
-            player.sendMessage("§8[EnchantStack Debug] §7Cost=§f" + cost.finalCost()
+            player.sendMessage(LegacyComponentSerializer.legacySection().deserialize(
+                    "§8[EnchantStack Debug] §7Cost=§f" + cost.finalCost()
                     + " §7Ops=§f" + operations
                     + " §7Penalty=§f" + cost.storedPenalty()
-                    + " §7Changed=§f" + mergeResult.changed());
+                    + " §7Changed=§f" + mergeResult.changed()));
         }
     }
 }

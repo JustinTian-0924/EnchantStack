@@ -15,11 +15,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Maintains the temporary client-side instant-build flag used to bypass the
- * vanilla anvil "Too Expensive" restriction. The actual packet is sent by the
- * selected packet provider.
- */
+// Maintains the temporary client-side instant-build flag used to bypass the
+// vanilla anvil "Too Expensive" restriction. The actual packet is sent by the
+// selected packet provider.
 public final class AnvilClientBypassService implements Listener {
 
     private final EnchantStackPlugin plugin;

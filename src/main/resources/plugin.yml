@@ -11,15 +11,7 @@ softdepend:
   - ProtocolLib
   - packetevents
 
-commands:
-  enchantstack:
-    description: EnchantStack admin command
-    usage: /enchantstack reload
-    permission: enchantstack.admin
-  xpbottle:
-    description: Store raw experience into custom XP bottles
-    usage: /xpbottle <experience-per-bottle> <bottles>
-    permission: enchantstack.xpbottle
+# Commands are registered in onEnable through Paper's BasicCommand API.
 
 permissions:
   enchantstack.admin:

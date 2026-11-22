@@ -4,8 +4,8 @@
 #
 # Important limitation:
 # Bukkit's PlayerItemDamageEvent usually fires only when vanilla has already decided durability should be reduced.
-# Therefore EnchantStack can reliably make Unbreaking weaker or equal to vanilla.
-# If you configure a stronger-than-vanilla formula, the plugin cannot recreate durability-loss events that vanilla already skipped.
+# EnchantStack can keep those losses or reduce them further, making Unbreaking equal to or stronger than vanilla.
+# It cannot recreate losses that vanilla already skipped, so weaker-than-vanilla formulas cannot be reproduced fully.
 enabled: false
 
 # true is recommended.

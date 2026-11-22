@@ -6,12 +6,10 @@ import org.bukkit.plugin.PluginManager;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
-/**
- * Selects exactly one packet library at runtime.
- *
- * Concrete provider classes are loaded by name so the JVM never needs to
- * resolve classes belonging to an absent optional dependency.
- */
+// Selects exactly one packet library at runtime.
+//
+// Concrete provider classes are loaded by name so the JVM never needs to
+// resolve classes belonging to an absent optional dependency.
 public final class PacketProviderFactory {
 
     private static final String PACKET_EVENTS_PLUGIN = "packetevents";

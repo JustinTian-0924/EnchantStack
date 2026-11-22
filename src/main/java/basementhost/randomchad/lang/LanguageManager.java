@@ -1,4 +1,4 @@
-package basementhost.randomchad.language;
+package basementhost.randomchad.lang;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;

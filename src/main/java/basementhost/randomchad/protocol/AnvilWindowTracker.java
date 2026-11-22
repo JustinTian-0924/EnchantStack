@@ -13,10 +13,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Keeps packet listeners from calling Bukkit inventory methods from a network
- * thread. Packet providers only need to query this thread-safe UUID set.
- */
+// Keeps packet listeners from calling Bukkit inventory methods from a network
+// thread. Packet providers only need to query this thread-safe UUID set.
 public final class AnvilWindowTracker implements Listener {
 
     private final Set<UUID> anvilViewers = ConcurrentHashMap.newKeySet();

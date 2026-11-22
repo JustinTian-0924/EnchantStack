@@ -4,6 +4,7 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.protocol.AnvilPacketProvider;
 import basementhost.randomchad.protocol.AnvilWindowTracker;
+import basementhost.randomchad.util.InvulnerabilityUtil;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
@@ -74,7 +75,7 @@ public final class PacketEventsPacketProvider implements AnvilPacketProvider {
     @Override
     public void sendInstantBuild(Player player, boolean instantBuild) {
         WrapperPlayServerPlayerAbilities packet = new WrapperPlayServerPlayerAbilities(
-                player.isInvulnerable(),
+                InvulnerabilityUtil.isInvulnerableToGenericDamage(player),
                 player.isFlying(),
                 player.getAllowFlight(),
                 instantBuild,

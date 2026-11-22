@@ -6,7 +6,7 @@ import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.config.SettingsLoader;
 import basementhost.randomchad.custom.CustomEnchantEffectListener;
 import basementhost.randomchad.custom.CustomEnchantEffectManager;
-import basementhost.randomchad.language.LanguageManager;
+import basementhost.randomchad.lang.LanguageManager;
 import basementhost.randomchad.listener.AnvilExperiencePaymentListener;
 import basementhost.randomchad.listener.AnvilListener;
 import basementhost.randomchad.listener.AuraSkillsEnchantingXpListener;
@@ -20,7 +20,6 @@ import basementhost.randomchad.service.OperationTracker;
 import basementhost.randomchad.service.VaultEconomyService;
 import basementhost.randomchad.service.XpBottleService;
 import org.bukkit.NamespacedKey;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class EnchantStackPlugin extends JavaPlugin {
@@ -119,19 +118,10 @@ public final class EnchantStackPlugin extends JavaPlugin {
     }
 
     private void registerCommands() {
-        PluginCommand command = getCommand("enchantstack");
-        if (command != null) {
-            command.setExecutor(new EnchantStackCommand(this));
-        } else {
-            getLogger().warning("Command enchantstack is not registered. Check plugin.yml.");
-        }
-
-        PluginCommand xpBottleCommand = getCommand("xpbottle");
-        if (xpBottleCommand != null) {
-            xpBottleCommand.setExecutor(new XpBottleCommand(this, xpBottleService));
-        } else {
-            getLogger().warning("Command xpbottle is not registered. Check plugin.yml.");
-        }
+        registerCommand("enchantstack", "Reload configuration or inspect an enchantment rule",
+                new EnchantStackCommand(this));
+        registerCommand("xpbottle", "Store raw experience into custom XP bottles",
+                new XpBottleCommand(this, xpBottleService));
     }
 
     public void reloadLocalSettings() {

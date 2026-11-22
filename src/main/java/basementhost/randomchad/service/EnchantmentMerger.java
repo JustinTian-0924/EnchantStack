@@ -22,21 +22,19 @@ public final class EnchantmentMerger {
         this.settings = settings;
     }
 
-    /**
-     * Merges enchantments from right into result, using left as the authoritative baseline.
-     *
-     * Important:
-     * PrepareAnvilEvent#getResult() may already contain vanilla/Paper anvil enchantment changes.
-     * Therefore, the final enchantment list must be rebuilt deterministically:
-     *
-     * 1. Keep the vanilla result item itself so repair, rename and durability changes survive.
-     * 2. Replace the vanilla result's enchantments with the exact left-side enchantments.
-     * 3. Apply compatible right-side enchantments one by one using EnchantStack's rules.
-     *
-     * This prevents two classes of bugs:
-     * - item + book can be upgraded twice because vanilla already changed the result;
-     * - item + item can drop compatible right-side enchantments depending on input order.
-     */
+    // Merges enchantments from right into result, using left as the authoritative baseline.
+    //
+    // Important:
+    // PrepareAnvilEvent#getResult() may already contain vanilla/Paper anvil enchantment changes.
+    // Therefore, the final enchantment list must be rebuilt deterministically:
+    //
+    // 1. Keep the vanilla result item itself so repair, rename and durability changes survive.
+    // 2. Replace the vanilla result's enchantments with the exact left-side enchantments.
+    // 3. Apply compatible right-side enchantments one by one using EnchantStack's rules.
+    //
+    // This prevents two classes of bugs:
+    // - item + book can be upgraded twice because vanilla already changed the result;
+    // - item + item can drop compatible right-side enchantments depending on input order.
     public MergeResult merge(ItemStack result, ItemStack left, ItemStack right) {
         Map<Enchantment, Integer> leftEnchantments = ItemEnchantments.readEnchantments(left);
         Map<Enchantment, Integer> sourceEnchantments = ItemEnchantments.readEnchantments(right);

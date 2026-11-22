@@ -2,6 +2,7 @@ package basementhost.randomchad.protocol;
 
 import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
+import basementhost.randomchad.util.InvulnerabilityUtil;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
@@ -89,7 +90,7 @@ public final class ProtocolLibAnvilClientBypassService implements Listener {
     private void setInstantBuild(Player player, boolean instantBuild) {
         PacketContainer packet = new PacketContainer(PacketType.Play.Server.ABILITIES);
 
-        packet.getBooleans().write(0, player.isInvulnerable());
+        packet.getBooleans().write(0, InvulnerabilityUtil.isInvulnerableToGenericDamage(player));
         packet.getBooleans().write(1, player.isFlying());
         packet.getBooleans().write(2, player.getAllowFlight());
         packet.getBooleans().write(3, instantBuild);

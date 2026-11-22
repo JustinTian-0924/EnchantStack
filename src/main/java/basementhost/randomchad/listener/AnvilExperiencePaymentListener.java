@@ -89,7 +89,6 @@ public final class AnvilExperiencePaymentListener implements Listener {
                  PICKUP_HALF,
                  PICKUP_ONE,
                  MOVE_TO_OTHER_INVENTORY,
-                 HOTBAR_MOVE_AND_READD,
                  HOTBAR_SWAP -> true;
             default -> false;
         };

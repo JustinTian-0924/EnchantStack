@@ -76,9 +76,9 @@ debug:
 # XP Bottle feature.
 # /xpbottle <experience-per-bottle> <bottles>
 # Example: /xpbottle 300 10
-# - removes 3000 raw XP from the player
+# - stores 3000 raw XP in total
 # - requires 10 glass bottles in main hand
-# - with bottlexplost: 0.01, each filled bottle stores 297 XP
+# - with bottlexplost: 0.05, each bottle costs ceil(300 * 1.05) = 315 XP, total 3150 XP
 # - with bottleprice: 0.01, the command costs 30 currency through Vault
 xpbottle:
   enabled: true
@@ -92,8 +92,8 @@ xpbottle:
   # /xpbottle 300 10 with bottleprice 0.01 costs 300 * 10 * 0.01 = 30.
   bottleprice: 0.00
 
-  # XP loss rate while bottling.
-  # 0.01 means 1% loss. 300 requested XP becomes 297 stored XP.
+  # Extra XP cost while bottling; the existing key name is kept for compatibility.
+  # 0.05 means a bottle storing 300 XP costs ceil(300 * 1.05) = 315 XP.
   bottlexplost: 0.05
 
   # true = using a filled XP bottle consumes the bottle completely.
@@ -160,8 +160,7 @@ integrations:
 
 # Custom vanilla enchantment effects are stored separately in:
 # plugins/EnchantStack/customenchanteffect/
-# Currently supported framework files:
-# - mending.yml
-# - sharpness.yml
-# - protection.yml
+# Supported files: mending, sharpness, bane_of_arthropods, smite,
+# protection, blast_protection, fire_protection, projectile_protection,
+# feather_falling, power, unbreaking, thorns (all with a .yml extension).
 # Each file has its own enabled toggle. Disabled means vanilla behavior is used.

@@ -78,18 +78,16 @@ public final class ItemEnchantments {
         item.setItemMeta(meta);
     }
 
-    /**
-     * Replaces every enchantment on the target item with the exact enchantment map supplied.
-     *
-     * This is intentionally stronger than applying individual changes. In PrepareAnvilEvent,
-     * event.getResult() may already contain a partial vanilla/Paper enchantment merge. For a
-     * custom anvil plugin, that partial result can be wrong: it may have already upgraded an
-     * enchantment, or it may have dropped compatible enchantments from the right item.
-     *
-     * The listener still uses the vanilla result to keep non-enchantment effects such as repair,
-     * rename and durability combination, but this method lets EnchantStack fully own the final
-     * enchantment list.
-     */
+    // Replaces every enchantment on the target item with the exact enchantment map supplied.
+    //
+    // This is intentionally stronger than applying individual changes. In PrepareAnvilEvent,
+    // event.getResult() may already contain a partial vanilla/Paper enchantment merge. For a
+    // custom anvil plugin, that partial result can be wrong: it may have already upgraded an
+    // enchantment, or it may have dropped compatible enchantments from the right item.
+    //
+    // The listener still uses the vanilla result to keep non-enchantment effects such as repair,
+    // rename and durability combination, but this method lets EnchantStack fully own the final
+    // enchantment list.
     public static boolean replaceEnchantments(ItemStack target, Map<Enchantment, Integer> desiredEnchantments) {
         if (isEmpty(target)) {
             return false;

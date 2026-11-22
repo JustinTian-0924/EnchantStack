@@ -4,6 +4,7 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.protocol.AnvilPacketProvider;
 import basementhost.randomchad.protocol.AnvilWindowTracker;
+import basementhost.randomchad.util.InvulnerabilityUtil;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
@@ -75,7 +76,7 @@ public final class ProtocolLibPacketProvider implements AnvilPacketProvider {
     public void sendInstantBuild(Player player, boolean instantBuild) {
         PacketContainer packet = new PacketContainer(PacketType.Play.Server.ABILITIES);
 
-        packet.getBooleans().write(0, player.isInvulnerable());
+        packet.getBooleans().write(0, InvulnerabilityUtil.isInvulnerableToGenericDamage(player));
         packet.getBooleans().write(1, player.isFlying());
         packet.getBooleans().write(2, player.getAllowFlight());
         packet.getBooleans().write(3, instantBuild);

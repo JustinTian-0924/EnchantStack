@@ -83,10 +83,8 @@ public final class CustomEnchantEffectListener implements Listener {
         this.thorns = getEnchantment("thorns");
     }
 
-    /**
-     * Do not let vanilla Mending consume the XP orb first.
-     * The real custom Mending is handled in PlayerExpChangeEvent below.
-     */
+    // Do not let vanilla Mending consume the XP orb first.
+    // The real custom Mending is handled in PlayerExpChangeEvent below.
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
     public void onVanillaMending(PlayerItemMendEvent event) {
         CustomEnchantEffectManager.MendingEffect config = manager.mending();
@@ -105,13 +103,11 @@ public final class CustomEnchantEffectListener implements Listener {
         }
     }
 
-    /**
-     * Custom Mending model:
-     * - XP is treated as a repair resource.
-     * - Each Mending level defines how much collected XP is required for 1 durability.
-     * - If the XP collected is not enough to repair 1 durability, progress is stored on the item instead of being wasted.
-     * - If every mending item becomes fully repaired, leftover XP goes to the player normally.
-     */
+    // Custom Mending model:
+    // - XP is treated as a repair resource.
+    // - Each Mending level defines how much collected XP is required for 1 durability.
+    // - If the XP collected is not enough to repair 1 durability, progress is stored on the item instead of being wasted.
+    // - If every mending item becomes fully repaired, leftover XP goes to the player normally.
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onCustomMendingExperience(PlayerExpChangeEvent event) {
         CustomEnchantEffectManager.MendingEffect config = manager.mending();

@@ -115,7 +115,7 @@ public final class XpBottleService {
         );
 
         Component name = plugin.language().component("xpbottle.item.name", placeholders);
-        meta.displayName(name);
+        meta.customName(name);
 
         List<Component> lore = List.of(
                 plugin.language().component("xpbottle.item.lore.xp", placeholders),
