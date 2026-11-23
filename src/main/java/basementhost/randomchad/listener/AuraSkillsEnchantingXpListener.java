@@ -29,8 +29,7 @@ public final class AuraSkillsEnchantingXpListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onAnvilResultTake(InventoryClickEvent event) {
-        if (!plugin.getConfig().getBoolean("integrations.auraskills.enabled", true)
-                || !plugin.getConfig().getBoolean("integrations.auraskills.enchanting-xp.enabled", true)) {
+        if (!enchantingXpEnabled()) {
             return;
         }
 
@@ -59,20 +58,17 @@ public final class AuraSkillsEnchantingXpListener implements Listener {
             return;
         }
 
+        AnvilCostCache.CachedAnvilCost cachedCost = plugin.anvilCostCache().get(player, view);
+        if (cachedCost != null && cachedCost.rawPayment()) {
+            // Raw payments grant skill XP only when the anvil consumes the input.
+            return;
+        }
+
         int viewCostLevels = Math.max(0, view.getRepairCost());
-        if (viewCostLevels <= 0) {
+        if (viewCostLevels <= 0 || viewCostLevels < minimumRepairCost()) {
             return;
         }
 
-        int minimumRepairCost = Math.max(0, plugin.getConfig().getInt(
-                "integrations.auraskills.enchanting-xp.minimum-repair-cost",
-                40
-        ));
-        if (viewCostLevels < minimumRepairCost) {
-            return;
-        }
-
-        AnvilCostCache.CachedAnvilCost cachedCost = plugin.anvilCostCache().get(player);
         int levelCost = cachedCost != null && cachedCost.levelCost() == viewCostLevels
                 ? cachedCost.levelCost()
                 : viewCostLevels;
@@ -87,6 +83,27 @@ public final class AuraSkillsEnchantingXpListener implements Listener {
                 beforeTotalExperience,
                 levelCost,
                 rawExperienceCost
+        ));
+    }
+
+    public void scheduleGrantAfterRawPayment(Player player, AnvilCostCache.CachedAnvilCost cost) {
+        if (enchantingXpEnabled() && cost.levelCost() >= minimumRepairCost()) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (player.isOnline() && enchantingXpEnabled()) {
+                    grantEnchantingXp(player, cost.levelCost(), cost.rawExperienceCost());
+                }
+            });
+        }
+    }
+
+    private boolean enchantingXpEnabled() {
+        return plugin.getConfig().getBoolean("integrations.auraskills.enabled", true)
+                && plugin.getConfig().getBoolean("integrations.auraskills.enchanting-xp.enabled", true);
+    }
+
+    private int minimumRepairCost() {
+        return Math.max(0, plugin.getConfig().getInt(
+                "integrations.auraskills.enchanting-xp.minimum-repair-cost", 40
         ));
     }
 
@@ -120,6 +137,10 @@ public final class AuraSkillsEnchantingXpListener implements Listener {
             return;
         }
 
+        grantEnchantingXp(player, levelCost, rawExperienceCost);
+    }
+
+    private void grantEnchantingXp(Player player, int levelCost, int rawExperienceCost) {
         double amount = calculateAuraSkillsXp(levelCost, rawExperienceCost);
         if (amount <= 0.0D) {
             return;

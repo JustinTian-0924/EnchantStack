@@ -36,11 +36,24 @@ public final class MinecraftExperience {
     }
 
     public static int getTotalExperience(Player player) {
-        int level = Math.max(0, player.getLevel());
+        return totalExperienceAtProgress(player.getLevel(), player.getExp());
+    }
+
+    public static int totalExperienceAtProgress(int level, float expProgress) {
         int base = totalExperienceAtLevel(level);
-        int progress = Math.round(player.getExp() * experienceToNextLevel(level));
+        int progress = Math.round(expProgress * experienceToNextLevel(level));
         long total = (long) base + Math.max(0, progress);
         return (int) Math.min(total, Integer.MAX_VALUE);
+    }
+
+    public static int levelsForRawCost(int currentLevel, int totalExperience, int cost) {
+        if (totalExperience >= cost) {
+            return Math.max(0, currentLevel - fromTotalExperience(totalExperience - cost).level());
+        }
+
+        // When XP is short, show the first whole level that holds enough XP from zero.
+        LevelProgress required = fromTotalExperience(cost);
+        return required.level() + (required.experienceIntoLevel() > 0 ? 1 : 0);
     }
 
     public static LevelProgress fromTotalExperience(int totalExperience) {

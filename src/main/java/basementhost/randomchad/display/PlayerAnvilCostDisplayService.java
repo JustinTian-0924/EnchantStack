@@ -28,7 +28,10 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
             return;
         }
 
-        if (realCost < settings.displayCostMessageThreshold()) {
+        boolean rawPayment = settings.rawExperiencePaymentEnabled();
+        int xpCost = Math.max(0, rawExperienceCost);
+        int thresholdCost = rawPayment && xpCost > 0 ? Math.max(1, realCost) : realCost;
+        if (thresholdCost < settings.displayCostMessageThreshold()) {
             return;
         }
 
@@ -37,16 +40,12 @@ public final class PlayerAnvilCostDisplayService implements AnvilCostDisplayServ
         }
 
         int playerTotalXp = MinecraftExperience.getTotalExperience(player);
-        int xpCost = Math.max(0, rawExperienceCost);
-        boolean rawPayment = settings.rawExperiencePaymentEnabled();
 
         int afterTotalXp = rawPayment
                 ? Math.max(0, playerTotalXp - xpCost)
                 : Math.max(0, MinecraftExperience.totalExperienceAtLevel(Math.max(0, player.getLevel() - realCost)));
 
-        MinecraftExperience.LevelProgress afterProgress = rawPayment
-                ? MinecraftExperience.fromTotalExperience(afterTotalXp)
-                : MinecraftExperience.fromTotalExperience(afterTotalXp);
+        MinecraftExperience.LevelProgress afterProgress = MinecraftExperience.fromTotalExperience(afterTotalXp);
 
         int afterVanillaLevel = Math.max(0, player.getLevel() - realCost);
 

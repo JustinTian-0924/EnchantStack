@@ -20,6 +20,7 @@ import basementhost.randomchad.service.OperationTracker;
 import basementhost.randomchad.service.VaultEconomyService;
 import basementhost.randomchad.service.XpBottleService;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class EnchantStackPlugin extends JavaPlugin {
@@ -73,8 +74,9 @@ public final class EnchantStackPlugin extends JavaPlugin {
                 this
         );
 
-        getServer().getPluginManager().registerEvents(new AuraSkillsEnchantingXpListener(this), this);
-        getServer().getPluginManager().registerEvents(new AnvilExperiencePaymentListener(this), this);
+        AuraSkillsEnchantingXpListener auraSkills = new AuraSkillsEnchantingXpListener(this);
+        getServer().getPluginManager().registerEvents(auraSkills, this);
+        getServer().getPluginManager().registerEvents(new AnvilExperiencePaymentListener(this, auraSkills), this);
         getServer().getPluginManager().registerEvents(new XpBottleListener(this, xpBottleService), this);
         getServer().getPluginManager().registerEvents(
                 new CustomEnchantEffectListener(this, customEnchantEffectManager),
@@ -88,6 +90,8 @@ public final class EnchantStackPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        closeRawExperienceAnvils();
+
         if (anvilClientBypassService != null) {
             try {
                 anvilClientBypassService.resetAllOnlinePlayers();
@@ -125,10 +129,24 @@ public final class EnchantStackPlugin extends JavaPlugin {
     }
 
     public void reloadLocalSettings() {
+        closeRawExperienceAnvils();
         this.settings = settingsLoader.load();
         this.languageManager.reload(this.settings.language());
         if (customEnchantEffectManager != null) {
             this.customEnchantEffectManager.reload();
+        }
+    }
+
+    private void closeRawExperienceAnvils() {
+        if (anvilCostCache == null) {
+            return;
+        }
+        // An open preview belongs to the rules used to price it.
+        for (AnvilCostCache.CachedAnvilCost cost : anvilCostCache.activeCosts()) {
+            if (cost.rawPayment() && cost.view().getPlayer() instanceof Player player
+                    && player.getOpenInventory() == cost.view()) {
+                player.closeInventory();
+            }
         }
     }
 

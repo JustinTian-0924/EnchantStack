@@ -1,45 +1,26 @@
 package basementhost.randomchad.service;
 
-import basementhost.randomchad.model.CostBreakdown;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.view.AnvilView;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class AnvilCostCache {
 
-    private final Map<UUID, CachedAnvilCost> costs = new ConcurrentHashMap<>();
+    private final Map<UUID, CachedAnvilCost> costs = new HashMap<>();
 
-    public void put(Player player, CostBreakdown cost) {
-        if (player == null || cost == null) {
-            return;
-        }
-
-        costs.put(player.getUniqueId(), new CachedAnvilCost(
-                cost.finalCost(),
-                cost.rawExperienceCost(),
-                System.currentTimeMillis()
-        ));
+    public void put(Player player, AnvilView view, ItemStack result, int levelCost, int rawExperienceCost, boolean rawPayment) {
+        costs.put(player.getUniqueId(), new CachedAnvilCost(view, result.clone(), levelCost, rawExperienceCost, rawPayment));
     }
 
-    public CachedAnvilCost get(Player player) {
-        if (player == null) {
-            return null;
-        }
-
+    public CachedAnvilCost get(Player player, AnvilView view) {
         CachedAnvilCost cached = costs.get(player.getUniqueId());
-        if (cached == null) {
-            return null;
-        }
-
-        // Avoid using stale costs from an old anvil interaction.
-        if (System.currentTimeMillis() - cached.createdAtMillis() > 30_000L) {
-            costs.remove(player.getUniqueId());
-            return null;
-        }
-
-        return cached;
+        return cached != null && cached.view() == view ? cached : null;
     }
 
     public void remove(Player player) {
@@ -52,6 +33,10 @@ public final class AnvilCostCache {
         costs.clear();
     }
 
-    public record CachedAnvilCost(int levelCost, int rawExperienceCost, long createdAtMillis) {
+    public Collection<CachedAnvilCost> activeCosts() {
+        return new ArrayList<>(costs.values());
+    }
+
+    public record CachedAnvilCost(AnvilView view, ItemStack result, int levelCost, int rawExperienceCost, boolean rawPayment) {
     }
 }

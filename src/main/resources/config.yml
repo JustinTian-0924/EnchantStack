@@ -26,9 +26,11 @@ cost:
 # Experience payment behavior when a player takes the anvil result.
 # vanilla-levels = vanilla behavior: a 60-level anvil cost removes 60 player levels.
 # raw-experience = charges the exact raw XP calculated by EnchantStack.
+# When a player can afford the XP payment, the displayed cost is the level difference before and after payment.
+# If XP is short, the display shows the minimum whole level that provides enough XP from zero.
 #
 # Important with enchant.yml:
-# - level costs always contribute to the visible anvil level cost.
+# - level costs contribute to the final price in both modes.
 # - experience costs are converted to whole levels for vanilla-levels display/payment.
 # - experience costs are charged as exact XP in raw-experience mode.
 experience-payment:

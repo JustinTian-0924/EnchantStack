@@ -4,21 +4,27 @@ import basementhost.randomchad.EnchantStackPlugin;
 import basementhost.randomchad.config.EnchantStackSettings;
 import basementhost.randomchad.display.PlayerAnvilCostDisplayService;
 import basementhost.randomchad.integration.AuraSkillsAnvilDiscountIntegration;
-import basementhost.randomchad.protocol.AnvilClientBypassService;
 import basementhost.randomchad.model.CostBreakdown;
 import basementhost.randomchad.model.EnchantmentCostRule;
 import basementhost.randomchad.model.MergeResult;
+import basementhost.randomchad.protocol.AnvilClientBypassService;
+import basementhost.randomchad.service.AnvilCostCache;
 import basementhost.randomchad.service.AnvilCostCalculator;
 import basementhost.randomchad.service.EnchantmentMerger;
 import basementhost.randomchad.service.OperationTracker;
 import basementhost.randomchad.util.ItemEnchantments;
+import basementhost.randomchad.util.MinecraftExperience;
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.view.AnvilView;
 
@@ -46,6 +52,7 @@ public final class AnvilListener implements Listener {
     public void onPrepareAnvil(PrepareAnvilEvent event) {
         EnchantStackSettings settings = plugin.settings();
         if (settings == null || !settings.enabled()) {
+            resetPreview(event);
             return;
         }
 
@@ -57,22 +64,32 @@ public final class AnvilListener implements Listener {
 
         ItemStack left = event.getInventory().getItem(0);
         ItemStack right = event.getInventory().getItem(1);
-
-        if (ItemEnchantments.isEmpty(left) || ItemEnchantments.isEmpty(right)) {
-            resetClientBypass(event);
+        if (ItemEnchantments.isEmpty(left)) {
+            resetPreview(event);
             return;
         }
 
         ItemStack vanillaResult = event.getResult();
         boolean hasVanillaResult = !ItemEnchantments.isEmpty(vanillaResult);
-        boolean supportedEnchantOperation = isSupportedEnchantOperation(left, right);
+        int vanillaViewCost = Math.max(0, view.getRepairCost());
 
-        if (!hasVanillaResult && !supportedEnchantOperation) {
-            resetClientBypass(event);
+        if (ItemEnchantments.isEmpty(right)) {
+            // Keep the old XP conversion for a vanilla rename, with the same preview as other XP payments.
+            if (settings.rawExperiencePaymentEnabled() && hasVanillaResult && vanillaViewCost > 0) {
+                applyPreview(event, settings, vanillaResult, vanillaViewCost,
+                        MinecraftExperience.totalExperienceAtLevel(vanillaViewCost));
+            } else {
+                resetPreview(event);
+            }
             return;
         }
 
-        int vanillaViewCost = Math.max(0, view.getRepairCost());
+        boolean supportedEnchantOperation = isSupportedEnchantOperation(left, right);
+
+        if (!hasVanillaResult && !supportedEnchantOperation) {
+            resetPreview(event);
+            return;
+        }
 
         ItemStack result = hasVanillaResult ? vanillaResult.clone() : left.clone();
         result.setAmount(1);
@@ -86,7 +103,7 @@ public final class AnvilListener implements Listener {
         }
 
         if (!mergeResult.changed() && !hasVanillaResult) {
-            resetClientBypass(event);
+            resetPreview(event);
             return;
         }
 
@@ -108,7 +125,7 @@ public final class AnvilListener implements Listener {
                 mergeResult
         );
 
-        if (event.getView().getPlayer() instanceof org.bukkit.entity.Player player) {
+        if (view.getPlayer() instanceof Player player) {
             cost = auraSkillsIntegration.apply(player, cost, settings);
         }
 
@@ -118,35 +135,83 @@ public final class AnvilListener implements Listener {
             view.setRepairItemCountCost(1);
         }
 
-        // Important: keep the server-side cost as the real full cost.
-        // The active packet provider only spoofs the cost sent to the vanilla client so the UI does not say "Too Expensive".
-        view.setRepairCost(cost.finalCost());
-        view.setMaximumRepairCost(Math.max(settings.maximumRepairCost(), cost.finalCost()));
-
-        event.setResult(result);
-
-        if (event.getView().getPlayer() instanceof org.bukkit.entity.Player player) {
-            clientBypassService.update(player, cost.finalCost(), !ItemEnchantments.isEmpty(result));
-            plugin.anvilCostCache().put(player, cost);
-        }
-
-        int visibleCost = settings.protocolCostSpoofEnabled()
-                ? settings.protocolSpoofedRepairCost()
-                : cost.finalCost();
-
-        displayService.showCost(
-                event.getView().getPlayer(),
-                cost.finalCost(),
-                visibleCost,
-                cost.rawExperienceCost()
-        );
+        applyPreview(event, settings, result, cost.finalCost(), cost.rawExperienceCost());
 
         debug(event, mergeResult, cost, costCalculator, operations, levelIncrease, vanillaViewCost);
     }
 
+    private void applyPreview(
+            PrepareAnvilEvent event, EnchantStackSettings settings, ItemStack result, int levelCost, int xpCost
+    ) {
+        AnvilView view = event.getView();
+        HumanEntity viewer = view.getPlayer();
+        int previewLevels = levelCost;
+        if (viewer instanceof Player player) {
+            boolean rawPayment = settings.rawExperiencePaymentEnabled();
+            plugin.anvilCostCache().put(player, view, result, levelCost, xpCost, rawPayment);
+            if (rawPayment) {
+                previewLevels = rawPreviewLevels(player, xpCost);
+            }
+        }
 
-    private void resetClientBypass(PrepareAnvilEvent event) {
-        if (event.getView().getPlayer() instanceof org.bukkit.entity.Player player) {
+        event.setResult(result);
+        showPreview(view, settings, previewLevels, xpCost);
+    }
+
+    private void showPreview(AnvilView view, EnchantStackSettings settings, int previewLevels, int xpCost) {
+        view.setRepairCost(previewLevels);
+        view.setMaximumRepairCost(Math.max(settings.maximumRepairCost(), previewLevels));
+
+        if (view.getPlayer() instanceof Player player) {
+            clientBypassService.update(player, previewLevels, true);
+        }
+
+        int visibleCost = settings.protocolCostSpoofEnabled()
+                && previewLevels >= settings.protocolCostSpoofThreshold()
+                ? settings.protocolSpoofedRepairCost()
+                : previewLevels;
+        displayService.showCost(view.getPlayer(), previewLevels, visibleCost, xpCost);
+    }
+
+    @EventHandler
+    public void onTickEnd(ServerTickEndEvent event) {
+        EnchantStackSettings settings = plugin.settings();
+        if (settings == null || !settings.enabled() || !settings.rawExperiencePaymentEnabled()) {
+            return;
+        }
+
+        // Refresh open offers when XP changes without the player editing either input.
+        for (AnvilCostCache.CachedAnvilCost cost : plugin.anvilCostCache().activeCosts()) {
+            AnvilView view = cost.view();
+            if (!cost.rawPayment() || !(view.getPlayer() instanceof Player player)
+                    || player.getOpenInventory() != view || ItemEnchantments.isEmpty(view.getTopInventory().getResult())) {
+                continue;
+            }
+            int previewLevels = rawPreviewLevels(player, cost.rawExperienceCost());
+            if (view.getRepairCost() != previewLevels) {
+                showPreview(view, settings, previewLevels, cost.rawExperienceCost());
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onAnvilClose(InventoryCloseEvent event) {
+        if (event.getView() instanceof AnvilView && event.getPlayer() instanceof Player player) {
+            plugin.anvilCostCache().remove(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        plugin.anvilCostCache().remove(event.getPlayer());
+    }
+
+    private int rawPreviewLevels(Player player, int xpCost) {
+        return MinecraftExperience.levelsForRawCost(player.getLevel(), MinecraftExperience.getTotalExperience(player), xpCost);
+    }
+
+    private void resetPreview(PrepareAnvilEvent event) {
+        if (event.getView().getPlayer() instanceof Player player) {
             clientBypassService.reset(player);
             plugin.anvilCostCache().remove(player);
         }
@@ -200,7 +265,8 @@ public final class AnvilListener implements Listener {
                 + ", experienceCostAsLevels=" + cost.experienceCostAsLevels()
                 + ", rawExperienceCost=" + cost.rawExperienceCost()
                 + ", originalRawExperienceCost=" + cost.originalRawExperienceCost()
-                + ", finalCost=" + cost.finalCost()
+                + ", configuredLevelCost=" + cost.finalCost()
+                + ", previewLevelCost=" + event.getView().getRepairCost()
                 + ", originalFinalCost=" + cost.originalFinalCost()
                 + ", anvilDiscountApplied=" + cost.anvilDiscountApplied()
                 + ", anvilDiscountSource=" + cost.anvilDiscountSource()
@@ -239,7 +305,7 @@ public final class AnvilListener implements Listener {
         if (settings.debugNotifyPlayer()) {
             HumanEntity player = event.getView().getPlayer();
             player.sendMessage(LegacyComponentSerializer.legacySection().deserialize(
-                    "§8[EnchantStack Debug] §7Cost=§f" + cost.finalCost()
+                    "§8[EnchantStack Debug] §7Cost=§f" + event.getView().getRepairCost()
                     + " §7Ops=§f" + operations
                     + " §7Penalty=§f" + cost.storedPenalty()
                     + " §7Changed=§f" + mergeResult.changed()));
