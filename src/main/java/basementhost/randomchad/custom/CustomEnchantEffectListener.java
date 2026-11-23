@@ -328,11 +328,11 @@ public final class CustomEnchantEffectListener implements Listener {
         }
 
         CustomEnchantEffectManager.ProtectionEffect protectionConfig = manager.protection();
-        if (protectionConfig.ignores(event.getCause())) {
+        if (protectionConfig.ignores(event)) {
             return;
         }
 
-        ProtectionLevels levels = calculateEffectiveProtectionLevels(livingEntity, event.getCause(), protectionConfig);
+        ProtectionLevels levels = calculateEffectiveProtectionLevels(livingEntity, event, protectionConfig);
         if (!levels.shouldHandle()) {
             return;
         }
@@ -403,24 +403,24 @@ public final class CustomEnchantEffectListener implements Listener {
 
     private ProtectionLevels calculateEffectiveProtectionLevels(
             LivingEntity livingEntity,
-            EntityDamageEvent.DamageCause cause,
+            EntityDamageEvent event,
             CustomEnchantEffectManager.ProtectionEffect protectionConfig
     ) {
         int generalLevel = protection == null ? 0 : getTotalEnchantLevel(livingEntity, protection);
         double specialWeightedLevel = 0.0D;
         boolean specialHandled = false;
 
-        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, blastProtection, manager.blastProtection());
-        specialHandled = specialHandled || manager.blastProtection().appliesTo(cause);
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, event, blastProtection, manager.blastProtection());
+        specialHandled = specialHandled || manager.blastProtection().appliesTo(event);
 
-        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, fireProtection, manager.fireProtection());
-        specialHandled = specialHandled || manager.fireProtection().appliesTo(cause);
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, event, fireProtection, manager.fireProtection());
+        specialHandled = specialHandled || manager.fireProtection().appliesTo(event);
 
-        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, projectileProtection, manager.projectileProtection());
-        specialHandled = specialHandled || manager.projectileProtection().appliesTo(cause);
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, event, projectileProtection, manager.projectileProtection());
+        specialHandled = specialHandled || manager.projectileProtection().appliesTo(event);
 
-        specialWeightedLevel += weightedSpecialLevel(livingEntity, cause, featherFalling, manager.featherFalling());
-        specialHandled = specialHandled || manager.featherFalling().appliesTo(cause);
+        specialWeightedLevel += weightedSpecialLevel(livingEntity, event, featherFalling, manager.featherFalling());
+        specialHandled = specialHandled || manager.featherFalling().appliesTo(event);
 
         boolean generalHandled = protectionConfig.enabled() && generalLevel > 0;
         double vanillaEffectiveLevel = generalLevel + specialWeightedLevel;
@@ -437,11 +437,11 @@ public final class CustomEnchantEffectListener implements Listener {
 
     private double weightedSpecialLevel(
             LivingEntity livingEntity,
-            EntityDamageEvent.DamageCause cause,
+            EntityDamageEvent event,
             Enchantment enchantment,
             CustomEnchantEffectManager.SpecialProtectionEffect config
     ) {
-        if (enchantment == null || !config.appliesTo(cause)) {
+        if (enchantment == null || !config.appliesTo(event)) {
             return 0.0D;
         }
 

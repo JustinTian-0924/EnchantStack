@@ -10,4 +10,5 @@ damage-causes:
   - FIRE
   - FIRE_TICK
   - LAVA
+  # Matches magma block damage on both Paper 26.1.2 and 26.3.
   - HOT_FLOOR

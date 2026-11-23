@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'basementhost.randomchad.EnchantStack'
-version = '0.7.0-MembercatSMP'
+version = '0.7.1'
 
 // Optional override for a separate compile check against the minimum supported API.
 def paperApiVersion = providers.gradleProperty('paperApiVersion').getOrElse('26.3.build.+')

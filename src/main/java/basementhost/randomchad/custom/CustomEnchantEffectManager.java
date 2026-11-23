@@ -4,17 +4,22 @@ import basementhost.randomchad.EnchantStackPlugin;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.EntityDamageEvent;
 
 import java.io.File;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public final class CustomEnchantEffectManager {
+
+    private static final String HOT_FLOOR_CONFIG_NAME = "HOT_FLOOR";
 
     private final EnchantStackPlugin plugin;
     private final File folder;
@@ -258,14 +263,7 @@ public final class CustomEnchantEffectManager {
         String beyondMode = normalizeMode(config.getString("beyond-cap.mode", "level-over-level-plus-constant"));
         double denominatorExtra = Math.max(0.0001D, config.getDouble("beyond-cap.denominator-extra", 5.0D));
 
-        EnumSet<EntityDamageEvent.DamageCause> ignoredCauses = EnumSet.noneOf(EntityDamageEvent.DamageCause.class);
-        for (String rawCause : config.getStringList("ignored-damage-causes")) {
-            try {
-                ignoredCauses.add(EntityDamageEvent.DamageCause.valueOf(rawCause.trim().toUpperCase(Locale.ROOT)));
-            } catch (IllegalArgumentException exception) {
-                plugin.getLogger().warning("Invalid damage cause in customenchanteffect/protection.yml: " + rawCause);
-            }
-        }
+        Set<String> ignoredCauses = loadDamageCauseNames(file, config.getStringList("ignored-damage-causes"));
 
         return new ProtectionEffect(
                 enabled,
@@ -286,19 +284,39 @@ public final class CustomEnchantEffectManager {
         double levelWeight = Math.max(0.0D, config.getDouble("level-weight", defaults.levelWeight()));
         boolean usesSharedProtectionFormula = config.getBoolean("use-shared-protection-formula", true);
 
-        EnumSet<EntityDamageEvent.DamageCause> causes = EnumSet.noneOf(EntityDamageEvent.DamageCause.class);
-        for (String rawCause : config.getStringList("damage-causes")) {
+        Set<String> causes = loadDamageCauseNames(file, config.getStringList("damage-causes"));
+        if (causes.isEmpty()) {
+            causes = defaults.damageCauses();
+        }
+
+        return new SpecialProtectionEffect(enabled, defaults.enchantmentKey(), levelWeight, usesSharedProtectionFormula, causes);
+    }
+
+    private Set<String> loadDamageCauseNames(File file, List<String> rawCauses) {
+        Set<String> causes = new HashSet<>();
+        for (String rawCause : rawCauses) {
+            String name = rawCause.trim().toUpperCase(Locale.ROOT);
+            // Keep accepting HOT_FLOOR even if Paper removes the old DamageCause constant.
+            if (HOT_FLOOR_CONFIG_NAME.equals(name)) {
+                causes.add(name);
+                continue;
+            }
+
             try {
-                causes.add(EntityDamageEvent.DamageCause.valueOf(rawCause.trim().toUpperCase(Locale.ROOT)));
+                causes.add(EntityDamageEvent.DamageCause.valueOf(name).name());
             } catch (IllegalArgumentException exception) {
                 plugin.getLogger().warning("Invalid damage cause in customenchanteffect/" + file.getName() + ": " + rawCause);
             }
         }
-        if (causes.isEmpty()) {
-            causes.addAll(defaults.damageCauses());
-        }
+        return Set.copyOf(causes);
+    }
 
-        return new SpecialProtectionEffect(enabled, defaults.enchantmentKey(), levelWeight, usesSharedProtectionFormula, causes);
+    private static boolean matchesDamageCause(Set<String> causes, EntityDamageEvent event) {
+        // Paper reports magma block damage as CONTACT since 26.2. The specific damage type
+        // distinguishes it from other contact damage such as a cactus.
+        return causes.contains(event.getCause().name())
+                || (causes.contains(HOT_FLOOR_CONFIG_NAME)
+                        && DamageType.HOT_FLOOR.equals(event.getDamageSource().getDamageType()));
     }
 
 
@@ -542,14 +560,14 @@ public final class CustomEnchantEffectManager {
             boolean beyondCapEnabled,
             String beyondCapMode,
             double denominatorExtra,
-            EnumSet<EntityDamageEvent.DamageCause> ignoredCauses
+            Set<String> ignoredCauses
     ) {
         public static ProtectionEffect disabled() {
-            return new ProtectionEffect(false, 0.04D, 20, 0.80D, 0.95D, true, "level-over-level-plus-constant", 5.0D, EnumSet.noneOf(EntityDamageEvent.DamageCause.class));
+            return new ProtectionEffect(false, 0.04D, 20, 0.80D, 0.95D, true, "level-over-level-plus-constant", 5.0D, Set.of());
         }
 
-        public boolean ignores(EntityDamageEvent.DamageCause cause) {
-            return ignoredCauses.contains(cause);
+        public boolean ignores(EntityDamageEvent event) {
+            return matchesDamageCause(ignoredCauses, event);
         }
 
         public double vanillaReduction(double effectiveProtectionLevel) {
@@ -581,14 +599,14 @@ public final class CustomEnchantEffectManager {
             String enchantmentKey,
             double levelWeight,
             boolean useSharedProtectionFormula,
-            EnumSet<EntityDamageEvent.DamageCause> damageCauses
+            Set<String> damageCauses
     ) {
         public static SpecialProtectionEffect disabled(String enchantmentKey) {
-            return new SpecialProtectionEffect(false, enchantmentKey, 2.0D, true, EnumSet.noneOf(EntityDamageEvent.DamageCause.class));
+            return new SpecialProtectionEffect(false, enchantmentKey, 2.0D, true, Set.of());
         }
 
-        public boolean appliesTo(EntityDamageEvent.DamageCause cause) {
-            return enabled && useSharedProtectionFormula && damageCauses.contains(cause);
+        public boolean appliesTo(EntityDamageEvent event) {
+            return enabled && useSharedProtectionFormula && matchesDamageCause(damageCauses, event);
         }
     }
 
@@ -788,33 +806,33 @@ public final class CustomEnchantEffectManager {
     private record SpecialProtectionDefaults(
             String enchantmentKey,
             double levelWeight,
-            EnumSet<EntityDamageEvent.DamageCause> damageCauses
+            Set<String> damageCauses
     ) {
         private static SpecialProtectionDefaults blast() {
-            return new SpecialProtectionDefaults("blast_protection", 2.0D, EnumSet.of(
-                    EntityDamageEvent.DamageCause.BLOCK_EXPLOSION,
-                    EntityDamageEvent.DamageCause.ENTITY_EXPLOSION
+            return new SpecialProtectionDefaults("blast_protection", 2.0D, Set.of(
+                    EntityDamageEvent.DamageCause.BLOCK_EXPLOSION.name(),
+                    EntityDamageEvent.DamageCause.ENTITY_EXPLOSION.name()
             ));
         }
 
         private static SpecialProtectionDefaults fire() {
-            return new SpecialProtectionDefaults("fire_protection", 2.0D, EnumSet.of(
-                    EntityDamageEvent.DamageCause.FIRE,
-                    EntityDamageEvent.DamageCause.FIRE_TICK,
-                    EntityDamageEvent.DamageCause.LAVA,
-                    EntityDamageEvent.DamageCause.HOT_FLOOR
+            return new SpecialProtectionDefaults("fire_protection", 2.0D, Set.of(
+                    EntityDamageEvent.DamageCause.FIRE.name(),
+                    EntityDamageEvent.DamageCause.FIRE_TICK.name(),
+                    EntityDamageEvent.DamageCause.LAVA.name(),
+                    HOT_FLOOR_CONFIG_NAME
             ));
         }
 
         private static SpecialProtectionDefaults projectile() {
-            return new SpecialProtectionDefaults("projectile_protection", 2.0D, EnumSet.of(
-                    EntityDamageEvent.DamageCause.PROJECTILE
+            return new SpecialProtectionDefaults("projectile_protection", 2.0D, Set.of(
+                    EntityDamageEvent.DamageCause.PROJECTILE.name()
             ));
         }
 
         private static SpecialProtectionDefaults featherFalling() {
-            return new SpecialProtectionDefaults("feather_falling", 2.0D, EnumSet.of(
-                    EntityDamageEvent.DamageCause.FALL
+            return new SpecialProtectionDefaults("feather_falling", 2.0D, Set.of(
+                    EntityDamageEvent.DamageCause.FALL.name()
             ));
         }
     }
