@@ -101,7 +101,7 @@ public final class XpBottleService {
     }
 
     public ItemStack createBottleItem(int storedExperience, int amount) {
-        ItemStack item = new ItemStack(bottleMaterial(), Math.max(1, Math.min(64, amount)));
+        ItemStack item = ItemStack.of(bottleMaterial(), Math.max(1, Math.min(64, amount)));
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             return item;

@@ -105,7 +105,7 @@ public final class XpBottleListener implements Listener {
         xpBottleService.addExperience(player, storedExperience);
 
         if (!xpBottleService.consumeBottleOnUse()) {
-            xpBottleService.giveOrDrop(player, new ItemStack(Material.GLASS_BOTTLE, 1));
+            xpBottleService.giveOrDrop(player, ItemStack.of(Material.GLASS_BOTTLE));
         }
 
         player.sendMessage(plugin.language().component("xpbottle.use.success", Map.of(

@@ -3,10 +3,10 @@ plugins {
 }
 
 group = 'basementhost.randomchad.EnchantStack'
-version = '0.7.2'
+version = '0.7.3'
 
 // Optional override for a separate compile check against the minimum supported API.
-def paperApiVersion = providers.gradleProperty('paperApiVersion').getOrElse('26.3.build.+')
+def paperApiVersion = providers.gradleProperty('paperApiVersion').getOrElse('26.4.build.+')
 
 repositories {
     mavenCentral()
@@ -28,11 +28,11 @@ repositories {
 }
 
 dependencies {
-    // Compile against 26.3; plugin.yml keeps the loading floor at 26.1.2.
+    // Compile against 26.4 and keep the loading floor at 26.1.2.
     compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
-    // Stable compile-time API baseline; 26.3 servers need a compatible development build.
+    // Stable compile-time API baseline. On 26.4 use a ProtocolLib build with 26.4 support.
     compileOnly 'net.dmulloy2:ProtocolLib:5.4.0'
-    compileOnly 'com.github.retrooper:packetevents-spigot:2.14.0'
+    compileOnly 'com.github.retrooper:packetevents-spigot:2.15.0'
 }
 
 java {
